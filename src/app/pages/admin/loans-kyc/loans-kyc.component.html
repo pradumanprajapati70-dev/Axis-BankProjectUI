@@ -1,0 +1,83 @@
+<div class="lk-page">
+  <div class="lk-head">
+    <div class="lk-title">Loans & KYC Management</div>
+    <div class="lk-sub">Review loan applications and KYC document verification</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-row">
+    <button class="tab-btn" [class.on]="tab==='applications'" (click)="tab='applications'">Loan Applications <span class="ab">7</span></button>
+    <button class="tab-btn" [class.on]="tab==='active'"       (click)="tab='active'">Active Loans</button>
+    <button class="tab-btn" [class.on]="tab==='overdue'"      (click)="tab='overdue'">Overdue EMIs <span class="ab red-ab">4</span></button>
+    <button class="tab-btn" [class.on]="tab==='kyc'"          (click)="tab='kyc'">KYC Queue <span class="ab">8</span></button>
+    <button class="tab-btn" [class.on]="tab==='verified'"     (click)="tab='verified'">Verified Users</button>
+  </div>
+
+  <!-- Loan Applications / Active / Overdue -->
+  <div class="panel" *ngIf="tab !== 'kyc' && tab !== 'verified'">
+    <table class="a-tbl">
+      <thead>
+        <tr><th>Applicant</th><th>Loan Type</th><th>Amount</th><th>Rate</th><th>Tenure</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of visibleLoans">
+          <td>
+            <div class="u-info">
+              <div class="u-av" style="background:rgba(74,142,245,.15);color:#4A8EF5">{{ l.initials }}</div>
+              <span>{{ l.applicant }}</span>
+            </div>
+          </td>
+          <td>{{ l.type }}</td>
+          <td class="mono bold">{{ l.amount }}</td>
+          <td class="mono">{{ l.rate }}</td>
+          <td class="faint">{{ l.tenure }}</td>
+          <td class="faint">{{ l.date }}</td>
+          <td>
+            <span class="achip"
+              [ngClass]="{'orange':l.status==='Pending','green':l.status==='Active','red':l.status==='Overdue'}">
+              {{ l.status }}
+            </span>
+          </td>
+          <td>
+            <button class="abtn approve" *ngIf="l.status==='Pending'" (click)="approveLoan(l)">Approve</button>
+            <span class="faint" *ngIf="l.status!=='Pending'">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- KYC Queue -->
+  <div class="panel" *ngIf="tab==='kyc' || tab==='verified'">
+    <table class="a-tbl">
+      <thead>
+        <tr><th>User</th><th>Documents</th><th>Submitted</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let k of visibleKyc">
+          <td>
+            <div class="u-info">
+              <div class="u-av" style="background:rgba(74,142,245,.15);color:#4A8EF5">{{ k.initials }}</div>
+              <span>{{ k.user }}</span>
+            </div>
+          </td>
+          <td>{{ k.doc }}</td>
+          <td class="faint">{{ k.submittedOn }}</td>
+          <td>
+            <span class="achip"
+              [ngClass]="{'orange':k.status==='Pending','green':k.status==='Verified','red':k.status==='Rejected'}">
+              {{ k.status }}
+            </span>
+          </td>
+          <td>
+            <div class="act-btns" *ngIf="k.status==='Pending'">
+              <button class="abtn approve" (click)="approveKyc(k)">Verify</button>
+              <button class="abtn"         (click)="rejectKyc(k)">Reject</button>
+            </div>
+            <span class="faint" *ngIf="k.status!=='Pending'">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

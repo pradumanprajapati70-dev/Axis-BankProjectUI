@@ -1,0 +1,54 @@
+<div class="pay-page">
+  <div class="pay-head">
+    <div>
+      <div class="pay-title">Payments & Bills</div>
+      <div class="pay-sub">Pay bills, recharge, and manage autopay</div>
+    </div>
+    <span class="chip red" *ngIf="bills.some(b => b.urgent && !b.paid)">{{ bills.filter(b => b.urgent && !b.paid).length }} Bills Due</span>
+  </div>
+
+  <div class="pay-grid">
+    <!-- Bills -->
+    <div class="panel" style="grid-column: 1 / -1">
+      <div class="ph"><div class="pt">Pending Bills</div><div class="pa">{{ bills.length }} bills</div></div>
+      <div class="bill-list">
+        <div class="bill-row" *ngFor="let b of bills">
+          <div class="bill-icon">{{ b.icon }}</div>
+          <div class="bill-info">
+            <div class="bill-name">{{ b.name }} <span class="chip red" *ngIf="b.urgent" style="font-size:9px">Due</span></div>
+            <div class="bill-prov">{{ b.provider }} · {{ b.due }}</div>
+          </div>
+          <div class="bill-amt">{{ b.amount }}</div>
+          <button class="bill-btn" [class.paid]="b.paid" (click)="payBill(b)" [disabled]="b.paid">
+            {{ b.paid ? '✓ Paid' : 'Pay Now' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Recharge -->
+    <div class="panel">
+      <div class="ph"><div class="pt">Quick Recharge</div><span class="chip blue">Mobile / DTH</span></div>
+      <div class="form-grid">
+        <div class="fi"><label class="fl">Mobile Number</label><input class="finp" placeholder="9XXXXXXXXX"></div>
+        <div class="fi"><label class="fl">Operator</label>
+          <select class="finp"><option>Jio</option><option>Airtel</option><option>Vi</option><option>BSNL</option></select>
+        </div>
+        <div class="fi"><label class="fl">Amount ₹</label><input class="finp" placeholder="0.00"></div>
+        <button class="btn-gold">Recharge Now →</button>
+      </div>
+    </div>
+
+    <!-- Autopay -->
+    <div class="panel">
+      <div class="ph"><div class="pt">Autopay Active</div><div class="pa">Manage →</div></div>
+      <div class="ap-list">
+        <div class="ap-row" *ngFor="let a of autopays">
+          <div class="ap-name">{{ a.name }}</div>
+          <div class="ap-amt">{{ a.amount }}</div>
+          <div class="ap-next">Next: {{ a.next }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,123 @@
+<div class="db-page">
+  <!-- Header -->
+  <div class="db-head">
+    <div>
+      <div class="db-title">Good morning, Raj 👋</div>
+      <div class="db-sub">Sunday, 15 March 2026 · Role: <span class="gold-txt">User</span></div>
+    </div>
+    <div class="db-badges">
+      <span class="chip gold">● Live</span>
+      <span class="chip green">Premium Member</span>
+    </div>
+  </div>
+
+  <div class="db-submenu">
+    <a class="db-sub-link" *ngFor="let item of submenu" [routerLink]="item.route">{{ item.label }}</a>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="db-cards">
+    <div class="dbc" *ngFor="let c of cards">
+      <div class="dbc-lbl">{{ c.label }}</div>
+      <div class="dbc-val">{{ c.value }}</div>
+      <span class="dbc-ch" [class.up]="c.up===true" [class.dn]="c.up===false">{{ c.change }}</span>
+      <div class="dbc-sub">{{ c.sub }}</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="db-qa">
+    <a class="qa-btn" *ngFor="let a of quickActions" [routerLink]="a.route">
+      <div class="qa-ic">{{ a.icon }}</div>
+      <div class="qa-lbl">{{ a.label }}</div>
+    </a>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="db-grid">
+    <!-- Left Column -->
+    <div class="col">
+      <!-- Recent Transactions -->
+      <div class="panel">
+        <div class="ph">
+          <div class="pt">Recent Transactions</div>
+          <a class="pa" routerLink="../accounts">View all →</a>
+        </div>
+        <div class="txn-list">
+          <div class="txn" *ngFor="let t of transactions">
+            <div class="txn-ic" [style.background]="t.iconBg">{{ t.icon }}</div>
+            <div class="txn-info">
+              <div class="txn-name">{{ t.name }}</div>
+              <div class="txn-date">{{ t.date }}</div>
+            </div>
+            <div class="txn-right">
+              <div class="txn-amt" [class.cr]="t.amtClass==='cr'" [class.db]="t.amtClass==='db'">{{ t.amount }}</div>
+              <span class="chip {{t.chipClass}}" style="font-size:9.5px;margin-top:3px">{{ t.chip }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col">
+      <!-- Quick Transfer -->
+      <div class="panel">
+        <div class="ph">
+          <div class="pt">Quick Transfer</div>
+          <span class="chip gold">IMPS/NEFT</span>
+        </div>
+        <div class="form-grid">
+          <div class="fi"><label class="fl">Recipient Acc. No.</label><input class="finp" placeholder="Account number"></div>
+          <div class="fi-row">
+            <div class="fi"><label class="fl">IFSC</label><input class="finp" placeholder="HDFC0001234"></div>
+            <div class="fi"><label class="fl">Amount ₹</label><input class="finp" placeholder="0.00"></div>
+          </div>
+          <a class="btn-gold" routerLink="../transfers">Transfer Now →</a>
+        </div>
+      </div>
+
+      <!-- Spend Categories -->
+      <div class="panel">
+        <div class="ph">
+          <div class="pt">Spend Categories</div>
+          <div class="pa">Mar 2026</div>
+        </div>
+        <div class="donut-wrap">
+          <svg viewBox="0 0 36 36" class="donut-svg">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="4"/>
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#4A8EF5" stroke-width="4"
+              stroke-dasharray="28 100" stroke-dashoffset="25" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#C9A84C" stroke-width="4"
+              stroke-dasharray="18 100" stroke-dashoffset="-3" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#9B72CF" stroke-width="4"
+              stroke-dasharray="35 100" stroke-dashoffset="-21" stroke-linecap="round"/>
+          </svg>
+          <div class="donut-center"><div class="donut-pct">64%</div><div class="donut-lbl">Saved</div></div>
+        </div>
+        <div class="legend">
+          <div class="leg-item" *ngFor="let s of spendCategories">
+            <div class="leg-dot" [style.background]="s.color"></div>
+            <span>{{ s.label }}</span>
+            <span class="leg-pct">{{ s.pct }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Loan -->
+      <div class="panel">
+        <div class="ph">
+          <div class="pt">Home Loan</div>
+          <span class="chip red">Active</span>
+        </div>
+        <div class="loan-row">
+          <div><div class="loan-lbl">Total</div><div class="loan-val">₹45L</div></div>
+          <div><div class="loan-lbl">Outstanding</div><div class="loan-val green-txt">₹32.8L</div></div>
+        </div>
+        <div class="loan-bar-lbl"><span>Repaid 27%</span><span>₹22,450/mo</span></div>
+        <div class="loan-bar"><div class="loan-fill" style="width:27%"></div></div>
+        <div class="loan-next">Next EMI: April 10, 2026</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<div class="um-page">
+  <div class="um-head">
+    <div>
+      <div class="um-title">User Management</div>
+      <div class="um-sub">48,320 total accounts · 12 pending KYC</div>
+    </div>
+    <button class="btn-blue" style="width:auto;padding:10px 20px">+ Add User</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-row">
+    <button class="tab-btn" [class.on]="tab==='all'"     (click)="tab='all'">All Users</button>
+    <button class="tab-btn" [class.on]="tab==='new'"     (click)="tab='new'">New Registrations <span class="ab">{{ users.filter(u => u.kyc === 'Pending').length }}</span></button>
+    <button class="tab-btn" [class.on]="tab==='blocked'" (click)="tab='blocked'">Blocked/Suspended</button>
+    <button class="tab-btn" [class.on]="tab==='premium'" (click)="tab='premium'">Premium Members</button>
+    <button class="tab-btn" [class.on]="tab==='kyc'"    (click)="tab='kyc'">KYC Queue</button>
+    <button class="tab-btn" [class.on]="tab==='roles'"  (click)="tab='roles'">Role Management</button>
+    <a class="tab-btn" routerLink="/admin/user-role">User Role Logins</a>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.5 3a5.5 5.5 0 104.473 8.7l3.664 3.663a1 1 0 001.414-1.414l-3.663-3.664A5.5 5.5 0 008.5 3z"/></svg>
+    <input placeholder="Search by name, email, or account number..." [(ngModel)]="search">
+  </div>
+
+  <!-- Table -->
+  <div class="panel" *ngIf="tab !== 'roles'">
+    <table class="a-tbl">
+      <thead>
+        <tr><th>User</th><th>Account No.</th><th>KYC</th><th>Status</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of filtered">
+          <td>
+            <div class="u-info">
+              <div class="u-av" [style.background]="'rgba(74,142,245,.15)'" [style.color]="'#4A8EF5'">{{ u.initials }}</div>
+              <div><div class="u-name">{{ u.name }}</div><div class="u-email">{{ u.email }}</div></div>
+            </div>
+          </td>
+          <td class="mono">{{ u.accNo }}</td>
+          <td>
+            <span class="achip" [ngClass]="{'green':u.kyc==='Verified','orange':u.kyc==='Pending','red':u.kyc==='Rejected'}">{{ u.kyc }}</span>
+          </td>
+          <td>
+            <span class="status-dot" [style.background]="u.status==='Active'?'var(--green)':u.status==='Blocked'?'var(--red)':'var(--orange)'"></span>
+            {{ u.status }}
+          </td>
+          <td><span class="achip blue" >{{ u.role }}</span></td>
+          <td class="faint">{{ u.joined }}</td>
+          <td>
+            <div class="act-btns">
+              <button class="abtn" (click)="toggleBlock(u)">{{ u.status==='Active'?'Block':'Unblock' }}</button>
+              <button class="abtn approve" *ngIf="u.kyc==='Pending'" (click)="approveKyc(u)">Approve KYC</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Role Management -->
+  <div class="panel" *ngIf="tab==='roles'">
+    <div class="ph"><div class="pt">Role Assignments</div></div>
+    <div class="role-list">
+      <div class="role-row" *ngFor="let u of users">
+        <div class="u-av" style="background:rgba(74,142,245,.15);color:#4A8EF5;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">{{ u.initials }}</div>
+        <div style="flex:1"><div class="u-name">{{ u.name }}</div><div class="u-email">{{ u.email }}</div></div>
+        <select class="finp" style="width:auto" [value]="u.role">
+          <option>User</option><option>Premium</option><option>Staff</option><option>Admin</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+.ur-page { padding: 16px; display: grid; gap: 12px; }
+.ur-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ur-title { font-size: 18px; font-weight: 600; color: #e8f4ff; }
+.ur-sub { font-size: 12px; color: rgba(232, 244, 255, .45); margin-top: 2px; }
+.ur-actions { display: flex; gap: 8px; align-items: center; }
+.ur-filter {
+  background: #0a1928;
+  color: #e8f4ff;
+  border: 1px solid rgba(74, 142, 245, .25);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.panel { background: #0d2035; border: 1px solid rgba(74, 142, 245, .18); border-radius: 12px; overflow: hidden; }
+.ur-form { padding: 12px; overflow: visible; }
+.ur-form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ur-form-title { font-size: 12px; color: rgba(232, 244, 255, .65); margin-bottom: 8px; }
+.ur-form-grid { display: grid; grid-template-columns: 1.2fr 1.4fr 140px 160px; gap: 8px; }
+.ur-input {
+  background: #0a1928;
+  color: #e8f4ff;
+  border: 1px solid rgba(74, 142, 245, .25);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.ur-add {
+  background: rgba(46, 204, 158, .14);
+  color: #2ecc9e;
+  border: 1px solid rgba(46, 204, 158, .28);
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.ur-empty { padding: 20px; color: rgba(232, 244, 255, .5); font-size: 13px; }
+.ur-table { width: 100%; border-collapse: collapse; }
+.ur-table th, .ur-table td { padding: 10px 12px; border-bottom: 1px solid rgba(232, 244, 255, .08); text-align: left; font-size: 12.5px; }
+.ur-table th { color: rgba(232, 244, 255, .5); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; }
+.ur-table td { color: #e8f4ff; }
+.ur-role {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(201, 168, 76, .15);
+  color: #c9a84c;
+  border: 1px solid rgba(201, 168, 76, .25);
+}
+.ur-role.admin {
+  background: rgba(74, 142, 245, .15);
+  color: #4a8ef5;
+  border-color: rgba(74, 142, 245, .25);
+}
+.ur-row-btn {
+  background: #0a1928;
+  color: #e8f4ff;
+  border: 1px solid rgba(74, 142, 245, .22);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 11px;
+}

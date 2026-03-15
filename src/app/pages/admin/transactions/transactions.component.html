@@ -1,0 +1,54 @@
+<div class="tx-page">
+  <!-- Stats -->
+  <div class="tx-stats">
+    <div class="ts-card"><div class="ts-lbl">Total Today</div><div class="ts-val">{{ stats.total }}</div></div>
+    <div class="ts-card"><div class="ts-lbl">Successful</div><div class="ts-val green-txt">{{ stats.success }}</div></div>
+    <div class="ts-card"><div class="ts-lbl">Pending</div><div class="ts-val orange-txt">{{ stats.pending }}</div></div>
+    <div class="ts-card"><div class="ts-lbl">Flagged</div><div class="ts-val red-txt">{{ stats.flagged }}</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-row">
+    <button class="tab-btn" [class.on]="tab==='all'"     (click)="tab='all'">All Transactions</button>
+    <button class="tab-btn" [class.on]="tab==='pending'" (click)="tab='pending'">Pending <span class="ab">{{ stats.pending }}</span></button>
+    <button class="tab-btn" [class.on]="tab==='flagged'" (click)="tab='flagged'">Flagged <span class="ab red-ab">{{ stats.flagged }}</span></button>
+    <button class="tab-btn" [class.on]="tab==='refunds'" (click)="tab='refunds'">Refunds / Rejected</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.5 3a5.5 5.5 0 104.473 8.7l3.664 3.663a1 1 0 001.414-1.414l-3.663-3.664A5.5 5.5 0 008.5 3z"/></svg>
+    <input placeholder="Search by user or transaction ID..." [(ngModel)]="search">
+  </div>
+
+  <!-- Table -->
+  <div class="panel">
+    <table class="a-tbl">
+      <thead>
+        <tr><th>Txn ID</th><th>User</th><th>Type</th><th>Amount</th><th>Channel</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of filtered">
+          <td class="mono">{{ t.id }}</td>
+          <td>{{ t.user }}</td>
+          <td><span class="achip blue">{{ t.type }}</span></td>
+          <td class="mono bold">{{ t.amount }}</td>
+          <td class="faint">{{ t.channel }}</td>
+          <td class="faint">{{ t.date }}</td>
+          <td>
+            <span class="achip"
+              [ngClass]="{'green':t.status==='Success','orange':t.status==='Pending','red':t.status==='Flagged'||t.status==='Rejected'}">
+              {{ t.status }}
+            </span>
+          </td>
+          <td>
+            <div class="act-btns">
+              <button class="abtn approve" *ngIf="t.status==='Pending'||t.status==='Flagged'" (click)="approve(t)">Approve</button>
+              <button class="abtn"         *ngIf="t.status==='Pending'" (click)="reject(t)">Reject</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

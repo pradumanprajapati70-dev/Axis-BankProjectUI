@@ -1,0 +1,58 @@
+<div class="ur-page">
+  <div class="ur-head">
+    <div>
+      <div class="ur-title">User Role Logins</div>
+      <div class="ur-sub">Role-wise multiple login history stored here</div>
+    </div>
+    <div class="ur-actions">
+      <button class="ur-add" type="button" (click)="openAddForm()">Create Role Login</button>
+    </div>
+  </div>
+
+  @if (showAddForm) {
+    <div class="panel ur-form">
+      <div class="ur-form-head">
+        <div class="ur-form-title">Add New Role Login</div>
+        <button class="ur-row-btn" type="button" (click)="closeAddForm()">Close</button>
+      </div>
+      <div class="ur-form-grid">
+        <input class="ur-input" type="text" placeholder="Name" [(ngModel)]="newName" />
+        <input class="ur-input" type="email" placeholder="Email" [(ngModel)]="newEmail" />
+        <select class="ur-filter" [(ngModel)]="newRole">
+          <option value="User">User</option>
+          <option value="Admin">Admin</option>
+        </select>
+        <button class="ur-add" type="button" (click)="addRecord()">Save Role Login</button>
+      </div>
+    </div>
+  }
+
+  <div class="panel">
+    @if (records.length === 0) {
+      <div class="ur-empty">No role login records found.</div>
+    } @else {
+      <table class="ur-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Login Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (record of records; track $index) {
+            <tr>
+              <td>{{ $index + 1 }}</td>
+              <td>{{ record.name }}</td>
+              <td>{{ record.email }}</td>
+              <td><span class="ur-role" [class.admin]="record.role === 'Admin'">{{ record.role }}</span></td>
+              <td>{{ formatDate(record.loginAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

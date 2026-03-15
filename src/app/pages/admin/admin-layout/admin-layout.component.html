@@ -1,0 +1,156 @@
+<div class="a-shell" (click)="close()">
+
+  <!-- ══ TOP NAV ══ -->
+  <nav class="a-topbar" (click)="$event.stopPropagation()">
+    <div class="a-brand-wrap">
+      <div class="a-brand-logo">A</div>
+      <div>
+        <div class="a-brand-name">NexBank Admin</div>
+        <div class="a-brand-tag">Control Panel</div>
+      </div>
+    </div>
+
+    <ul class="a-nav">
+      <!-- User Management -->
+      <li [class.open]="ddOpen==='users'">
+        <div class="a-nav-link" (click)="toggle('users')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+          User Management <span class="ab">12</span>
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="a-dd" *ngIf="ddOpen==='users'">
+          <div class="dds">Users</div>
+          <a class="ddr" routerLink="user-management" (click)="close()"><div class="ddi">👥</div><div><div class="ddn">All Users</div><div class="ddd">View & manage accounts</div></div></a>
+          <a class="ddr" routerLink="user-management" (click)="close()"><div class="ddi">🆕</div><div><div class="ddn">New Registrations</div><div class="ddd">Pending KYC approval</div></div><span class="achip orange">12</span></a>
+          <a class="ddr" routerLink="user-management" (click)="close()"><div class="ddi">🚫</div><div><div class="ddn">Blocked / Suspended</div><div class="ddd">Flagged accounts</div></div></a>
+          <a class="ddr" routerLink="user-management" (click)="close()"><div class="ddi">⭐</div><div><div class="ddn">Premium Members</div><div class="ddd">VIP & priority tier</div></div></a>
+          <div class="dd-div"></div>
+          <a class="ddr" routerLink="user-management" (click)="close()"><div class="ddi">📋</div><div><div class="ddn">KYC Verification</div><div class="ddd">Document approval queue</div></div><span class="achip red">8</span></a>
+          <a class="ddr" routerLink="user-management" (click)="close()"><div class="ddi">🔐</div><div><div class="ddn">Role Management</div><div class="ddd">Admin / Manager / Staff</div></div></a>
+          <a class="ddr" routerLink="user-role" (click)="close()"><div class="ddi">🗂️</div><div><div class="ddn">User Role Logins</div><div class="ddd">All role-wise login history</div></div></a>
+        </div>
+      </li>
+
+      <!-- Transactions -->
+      <li [class.open]="ddOpen==='txns'">
+        <div class="a-nav-link" (click)="toggle('txns')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z"/></svg>
+          Transactions
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="a-dd wide" *ngIf="ddOpen==='txns'">
+          <div class="dd-cols">
+            <div>
+              <div class="dds">Monitor</div>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">📋</div><div><div class="ddn">All Transactions</div><div class="ddd">Complete ledger</div></div></a>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">⏳</div><div><div class="ddn">Pending Approvals</div><div class="ddd">Awaiting clearance</div></div><span class="achip orange">5</span></a>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">🚨</div><div><div class="ddn">Flagged / Suspicious</div><div class="ddd">Fraud detection</div></div><span class="achip red">3</span></a>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">↩️</div><div><div class="ddn">Refunds</div><div class="ddd">Dispute resolution</div></div></a>
+            </div>
+            <div>
+              <div class="dds">Reports</div>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">📊</div><div><div class="ddn">Daily Summary</div><div class="ddd">Today's stats</div></div></a>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">📈</div><div><div class="ddn">Monthly Report</div><div class="ddd">Volume & revenue</div></div></a>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">💹</div><div><div class="ddn">Reconciliation</div><div class="ddd">NEFT / RTGS / IMPS</div></div></a>
+              <a class="ddr" routerLink="transactions" (click)="close()"><div class="ddi">📤</div><div><div class="ddn">Export Data</div><div class="ddd">CSV · PDF · Excel</div></div></a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- Loans & KYC -->
+      <li [class.open]="ddOpen==='loans'">
+        <div class="a-nav-link" (click)="toggle('loans')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+          Loans &amp; KYC
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="a-dd" *ngIf="ddOpen==='loans'">
+          <div class="dds">Loan Management</div>
+          <a class="ddr" routerLink="loans-kyc" (click)="close()"><div class="ddi">📋</div><div><div class="ddn">Loan Applications</div><div class="ddd">Review & approve</div></div><span class="achip orange">7</span></a>
+          <a class="ddr" routerLink="loans-kyc" (click)="close()"><div class="ddi">✅</div><div><div class="ddn">Active Loans</div><div class="ddd">All disbursed loans</div></div></a>
+          <a class="ddr" routerLink="loans-kyc" (click)="close()"><div class="ddi">⚠️</div><div><div class="ddn">Overdue EMIs</div><div class="ddd">NPA & default tracking</div></div><span class="achip red">4</span></a>
+          <div class="dd-div"></div>
+          <div class="dds">KYC</div>
+          <a class="ddr" routerLink="loans-kyc" (click)="close()"><div class="ddi">🪪</div><div><div class="ddn">Document Review</div><div class="ddd">Aadhaar · PAN · Passport</div></div><span class="achip orange">8</span></a>
+          <a class="ddr" routerLink="loans-kyc" (click)="close()"><div class="ddi">✔️</div><div><div class="ddn">Verified Users</div><div class="ddd">KYC approved list</div></div></a>
+        </div>
+      </li>
+
+      <!-- Reports & Audit -->
+      <li [class.open]="ddOpen==='reports'">
+        <div class="a-nav-link" (click)="toggle('reports')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v1l-6 4-6-4V4z"/><path d="M4 8.5l6 4 6-4V16a2 2 0 01-2 2H6a2 2 0 01-2-2V8.5z"/></svg>
+          Reports &amp; Audit
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="a-dd" *ngIf="ddOpen==='reports'">
+          <div class="dds">Compliance</div>
+          <a class="ddr" routerLink="reports-audit" (click)="close()"><div class="ddi">📑</div><div><div class="ddn">Audit Logs</div><div class="ddd">Full activity trail</div></div></a>
+          <a class="ddr" routerLink="reports-audit" (click)="close()"><div class="ddi">🔎</div><div><div class="ddn">AML Reports</div><div class="ddd">Anti-money laundering</div></div></a>
+          <a class="ddr" routerLink="reports-audit" (click)="close()"><div class="ddi">🏛️</div><div><div class="ddn">RBI Reports</div><div class="ddd">Regulatory submissions</div></div></a>
+          <div class="dd-div"></div>
+          <a class="ddr" routerLink="reports-audit" (click)="close()"><div class="ddi">⬇️</div><div><div class="ddn">Export Reports</div><div class="ddd">PDF · Excel · CSV</div></div></a>
+        </div>
+      </li>
+
+      <!-- System -->
+      <li [class.open]="ddOpen==='system'">
+        <div class="a-nav-link" (click)="toggle('system')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+          System
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="a-dd" *ngIf="ddOpen==='system'">
+          <div class="dds">Configuration</div>
+          <a class="ddr" routerLink="system" (click)="close()"><div class="ddi">⚙️</div><div><div class="ddn">Bank Settings</div><div class="ddd">Interest rates · Limits</div></div></a>
+          <a class="ddr" routerLink="system" (click)="close()"><div class="ddi">🔐</div><div><div class="ddn">Security Policies</div><div class="ddd">Password · 2FA · Sessions</div></div></a>
+          <a class="ddr" routerLink="system" (click)="close()"><div class="ddi">🔔</div><div><div class="ddn">Notifications</div><div class="ddd">SMS · Email templates</div></div></a>
+          <div class="dd-div"></div>
+          <div class="dds">Infrastructure</div>
+          <a class="ddr" routerLink="system" (click)="close()"><div class="ddi">💻</div><div><div class="ddn">System Health</div><div class="ddd">API · DB · Cache status</div></div></a>
+          <a class="ddr" routerLink="system" (click)="close()"><div class="ddi">📝</div><div><div class="ddn">Error Logs</div><div class="ddd">Application exceptions</div></div></a>
+        </div>
+      </li>
+    </ul>
+
+    <div class="nb-right">
+      <div class="a-avt" (click)="openProfile()">{{ profileInitials }}</div>
+    </div>
+  </nav>
+
+  <!-- ══ PAGE CONTENT ══ -->
+  <router-outlet></router-outlet>
+
+  @if (isProfileOpen) {
+    <div class="profile-overlay" (click)="closeProfile()">
+      <div class="profile-card" (click)="$event.stopPropagation()">
+        <div class="profile-top">
+          <div class="profile-title">Admin Profile</div>
+          <button class="profile-close" type="button" (click)="closeProfile()">✕</button>
+        </div>
+        <div class="profile-body">
+          <div class="profile-head">
+            <div class="profile-avatar">{{ profileInitials }}</div>
+            <div>
+              <div class="profile-name">{{ profileName }}</div>
+              <div class="profile-email">{{ profileEmail }}</div>
+              <div class="profile-role admin">{{ profileRole }}</div>
+            </div>
+          </div>
+          <div class="profile-grid">
+            <div class="profile-cell"><div class="profile-k">Role</div><div class="profile-v">{{ profileRole }}</div></div>
+            <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v">Active</div></div>
+            <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v">Admin Dashboard</div></div>
+            <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v">Today · 2h ago</div></div>
+          </div>
+          <div class="profile-actions">
+            <button class="profile-btn" type="button" (click)="closeProfile()">Close</button>
+            <button class="profile-btn logout" type="button" (click)="logoutFromProfile()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

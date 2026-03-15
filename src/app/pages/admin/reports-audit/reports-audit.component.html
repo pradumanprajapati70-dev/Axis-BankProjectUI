@@ -1,0 +1,89 @@
+<div class="ra-page">
+  <div class="ra-head">
+    <div class="ra-title">Reports & Audit</div>
+    <div class="ra-sub">Compliance, audit trails, AML monitoring, and regulatory filings</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-row">
+    <button class="tab-btn" [class.on]="tab==='audit'" (click)="tab='audit'">Audit Logs</button>
+    <button class="tab-btn" [class.on]="tab==='aml'"   (click)="tab='aml'">AML Alerts <span class="ab red-ab">3</span></button>
+    <button class="tab-btn" [class.on]="tab==='rbi'"   (click)="tab='rbi'">RBI Reports</button>
+  </div>
+
+  <!-- Audit Logs -->
+  <div class="panel" *ngIf="tab==='audit'">
+    <div class="ph"><div class="pt">Full Activity Trail</div><button class="abtn">Export CSV</button></div>
+    <table class="a-tbl">
+      <thead>
+        <tr><th>Log ID</th><th>Action</th><th>Actor</th><th>Target</th><th>Severity</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of auditLogs">
+          <td class="mono faint">{{ l.id }}</td>
+          <td class="bold">{{ l.action }}</td>
+          <td class="faint">{{ l.actor }}</td>
+          <td class="faint">{{ l.target }}</td>
+          <td>
+            <span class="achip"
+              [ngClass]="{'blue':l.severity==='Info','green':l.severity==='Success','orange':l.severity==='Warning','red':l.severity==='Critical'}">
+              {{ l.severity }}
+            </span>
+          </td>
+          <td class="faint mono">{{ l.time }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AML Alerts -->
+  <div class="panel" *ngIf="tab==='aml'">
+    <div class="ph"><div class="pt">Anti-Money Laundering Alerts</div></div>
+    <div class="aml-list">
+      <div class="aml-row" *ngFor="let a of amlAlerts">
+        <div class="aml-id mono faint">{{ a.id }}</div>
+        <div class="aml-body">
+          <div class="aml-user bold">{{ a.user }}</div>
+          <div class="aml-reason faint">{{ a.reason }}</div>
+        </div>
+        <div class="aml-right">
+          <div class="aml-amt mono">{{ a.amount }}</div>
+          <span class="achip" [ngClass]="{'red':a.risk==='High','orange':a.risk==='Medium','blue':a.risk==='Low'}">{{ a.risk }} Risk</span>
+          <div class="faint" style="font-size:10.5px;margin-top:2px">{{ a.date }}</div>
+        </div>
+        <div class="act-btns">
+          <button class="abtn approve">Review</button>
+          <button class="abtn">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RBI Reports -->
+  <div class="panel" *ngIf="tab==='rbi'">
+    <div class="ph"><div class="pt">Regulatory Filings</div><button class="abtn approve">Submit Report</button></div>
+    <table class="a-tbl">
+      <thead>
+        <tr><th>Report Name</th><th>Period</th><th>Due Date</th><th>Status</th><th>File Size</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rbiReports">
+          <td class="bold">{{ r.name }}</td>
+          <td class="faint">{{ r.period }}</td>
+          <td class="faint mono">{{ r.due }}</td>
+          <td>
+            <span class="achip"
+              [ngClass]="{'green':r.status==='Filed','orange':r.status==='Due','blue':r.status==='Pending'}">
+              {{ r.status }}
+            </span>
+          </td>
+          <td class="faint mono">{{ r.fileSize }}</td>
+          <td>
+            <button class="abtn" *ngIf="r.status==='Filed'">Download</button>
+            <button class="abtn approve" *ngIf="r.status!=='Filed'">Prepare</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

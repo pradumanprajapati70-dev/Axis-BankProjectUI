@@ -1,0 +1,66 @@
+<div class="an-page">
+  <div class="an-head">
+    <div>
+      <div class="an-title">Analytics & Insights</div>
+      <div class="an-sub">Track your spending, income, and financial health</div>
+    </div>
+    <div class="range-btns">
+      <button *ngFor="let r of ['3M','6M','1Y']" class="rbtn"
+              [class.on]="range === r" (click)="range = $any(r)">{{ r }}</button>
+    </div>
+  </div>
+
+  <div class="an-grid">
+    <!-- Spend by Category -->
+    <div class="panel">
+      <div class="ph"><div class="pt">Spend by Category</div><div class="pa">Mar 2026</div></div>
+      <div class="cat-list">
+        <div class="cat-row" *ngFor="let c of categories">
+          <div class="cat-dot" [style.background]="c.color"></div>
+          <div class="cat-lbl">{{ c.label }}</div>
+          <div class="cat-bar-wrap">
+            <div class="cat-bar" [style.width.%]="c.pct" [style.background]="c.color"></div>
+          </div>
+          <div class="cat-pct">{{ c.pct }}%</div>
+          <div class="cat-amt">{{ c.amount }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Trend -->
+    <div class="panel">
+      <div class="ph"><div class="pt">Income vs Expense</div><span class="chip gold">{{ range }}</span></div>
+      <div class="bar-chart">
+        <div class="bc-col" *ngFor="let m of monthly">
+          <div class="bc-bars">
+            <div class="bc-bar inc" [style.height.%]="m.inc / 1.5 * 100" title="₹{{ m.inc }}L"></div>
+            <div class="bc-bar exp" [style.height.%]="m.exp / 1.5 * 100" title="₹{{ m.exp }}L"></div>
+          </div>
+          <div class="bc-lbl">{{ m.m }}</div>
+        </div>
+      </div>
+      <div class="bc-legend">
+        <span><span class="ld-dot" style="background:var(--green)"></span>Income</span>
+        <span><span class="ld-dot" style="background:var(--red)"></span>Expense</span>
+      </div>
+    </div>
+
+    <!-- Budget Tracker -->
+    <div class="panel" style="grid-column: 1 / -1">
+      <div class="ph"><div class="pt">Budget Tracker</div><div class="pa">March 2026</div></div>
+      <div class="budget-grid">
+        <div class="budget-item" *ngFor="let b of budgets">
+          <div class="bi-top">
+            <span class="bi-lbl">{{ b.label }}</span>
+            <span class="bi-ratio">{{ fmt(b.spent) }} / {{ fmt(b.limit) }}</span>
+          </div>
+          <div class="bi-bar">
+            <div class="bi-fill" [style.width.%]="pct(b.spent, b.limit)"
+                 [style.background]="pct(b.spent, b.limit) > 85 ? 'var(--red)' : b.color"></div>
+          </div>
+          <div class="bi-pct" [class.over]="pct(b.spent,b.limit)>85">{{ pct(b.spent,b.limit) }}% used</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

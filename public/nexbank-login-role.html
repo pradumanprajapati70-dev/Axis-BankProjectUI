@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexBank — Secure Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dim:rgba(201,168,76,0.13);
+  --navy:#0A0E1A;--navy2:#0D1224;--navy3:#141D35;--navy4:#1A2444;--navy5:#1F2A50;
+  --text:#F0EDE5;--muted:rgba(240,237,229,0.55);--faint:rgba(240,237,229,0.28);
+  --border:rgba(201,168,76,0.18);--bsub:rgba(240,237,229,0.07);
+  --green:#2ECC9E;--red:#E05555;--blue:#4A8EF5;--orange:#F08030;
+  --a-accent:#4A8EF5;--a-dim:rgba(74,142,245,0.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);display:flex;flex-direction:column}
+
+/* ═══ SHARED NAV ═══ */
+.topbar{
+  background:var(--navy2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;height:54px;flex-shrink:0;position:relative;z-index:100;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:30px;height:30px;border-radius:7px;background:var(--gold-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:14px;color:var(--gold)}
+.brand-name{font-family:'DM Serif Display',serif;font-size:17px;color:var(--gold)}
+.brand-tag{font-size:8px;color:var(--faint);letter-spacing:2px;text-transform:uppercase}
+.topbar-links{display:flex;gap:4px;font-size:12.5px}
+.tl{padding:6px 14px;border-radius:6px;color:var(--muted);cursor:pointer;transition:all .18s}
+.tl:hover{background:var(--bsub);color:var(--text)}
+.tl.act-u{background:var(--gold-dim);color:var(--gold);font-weight:500}
+.tl.act-a{background:var(--a-dim);color:var(--a-accent);font-weight:500}
+
+/* ═══ MAIN AREA ═══ */
+.main{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+
+/* bg decoration */
+.bg-circle{position:absolute;border-radius:50%;pointer-events:none}
+.bg-c1{width:600px;height:600px;top:-200px;right:-200px;background:radial-gradient(circle,rgba(201,168,76,.06) 0%,transparent 70%)}
+.bg-c2{width:500px;height:500px;bottom:-200px;left:-200px;background:radial-gradient(circle,rgba(74,142,245,.06) 0%,transparent 70%)}
+
+/* ═══ CARD WRAPPER ═══ */
+.card-wrap{position:relative;width:440px;transition:all .35s cubic-bezier(.4,0,.2,1)}
+
+/* ═══ LOGIN CARD ═══ */
+.login-card{
+  background:var(--navy3);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:40px 40px 36px;
+  position:relative;overflow:hidden;
+}
+.login-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light),transparent);
+  border-radius:20px 20px 0 0;
+}
+.login-card.admin-mode::before{
+  background:linear-gradient(90deg,var(--a-accent),#88B8FF,transparent);
+}
+
+/* role toggle */
+.role-tabs{
+  display:flex;background:var(--navy4);border:1px solid var(--bsub);
+  border-radius:10px;padding:4px;gap:4px;margin-bottom:28px;
+}
+.role-tab{
+  flex:1;padding:9px;border-radius:7px;text-align:center;
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .2s;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.role-tab.active-user{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(201,168,76,.22)}
+.role-tab.active-admin{background:var(--a-dim);color:var(--a-accent);border:1px solid rgba(74,142,245,.22)}
+
+/* header */
+.card-head{margin-bottom:28px}
+.card-title{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:5px}
+.card-title.user-title{color:var(--gold)}
+.card-title.admin-title{color:var(--a-accent)}
+.card-sub{font-size:12.5px;color:var(--faint)}
+
+/* form */
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.form-label{font-size:10.5px;color:var(--faint);letter-spacing:.8px;text-transform:uppercase}
+.form-input-wrap{position:relative}
+.form-input{
+  width:100%;background:var(--navy4);border:1px solid var(--bsub);
+  border-radius:9px;padding:11px 40px 11px 14px;
+  font-size:13.5px;color:var(--text);font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.login-card.admin-mode .form-input:focus{border-color:var(--a-accent);box-shadow:0 0 0 3px rgba(74,142,245,.1)}
+.input-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.eye-btn{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--faint);cursor:pointer;padding:2px;transition:color .15s}
+.eye-btn:hover{color:var(--muted)}
+
+/* demo hint */
+.demo-hint{
+  background:var(--navy4);border:1px solid var(--bsub);
+  border-radius:8px;padding:10px 13px;margin-bottom:18px;
+  display:flex;align-items:flex-start;gap:9px;
+}
+.dh-ic{font-size:14px;flex-shrink:0;margin-top:1px}
+.dh-text{font-size:11.5px;color:var(--faint);line-height:1.5}
+.dh-cred{font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:4px}
+.dh-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.dh-key{color:var(--faint)}
+.dh-val{color:var(--gold);cursor:pointer;border-bottom:1px dashed rgba(201,168,76,.3);transition:color .15s}
+.dh-val:hover{color:var(--gold-light)}
+.login-card.admin-mode .dh-val{color:var(--a-accent)}
+.login-card.admin-mode .dh-val:hover{color:#88B8FF}
+
+/* error box */
+.error-box{
+  background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.25);
+  border-radius:8px;padding:10px 13px;margin-bottom:16px;
+  font-size:12.5px;color:var(--red);display:none;
+  align-items:center;gap:8px;
+}
+.error-box.show{display:flex}
+
+/* submit */
+.btn-submit{
+  width:100%;border:none;border-radius:9px;padding:12px;
+  font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .2s;letter-spacing:.3px;
+  position:relative;overflow:hidden;
+}
+.btn-submit.user-btn{background:var(--gold);color:var(--navy)}
+.btn-submit.user-btn:hover{background:var(--gold-light)}
+.btn-submit.admin-btn{background:var(--a-accent);color:#fff}
+.btn-submit.admin-btn:hover{background:#6AA5FF}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed}
+
+/* spinner */
+.spinner{display:none;width:16px;height:16px;border:2px solid rgba(0,0,0,.2);border-top-color:rgba(0,0,0,.7);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-submit.loading .btn-text{display:none}
+.btn-submit.loading .spinner{display:block}
+
+.forgot{text-align:center;margin-top:14px;font-size:12px;color:var(--faint);cursor:pointer;transition:color .15s}
+.forgot:hover{color:var(--gold)}
+.login-card.admin-mode .forgot:hover{color:var(--a-accent)}
+
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0 0}
+.div-line{flex:1;height:1px;background:var(--bsub)}
+.div-text{font-size:11px;color:var(--faint)}
+
+/* ═══ SUCCESS SCREEN (User) ═══ */
+.success-screen{
+  display:none;background:var(--navy3);border:1px solid var(--border);
+  border-radius:20px;padding:40px;text-align:center;position:relative;overflow:hidden;
+}
+.success-screen.show{display:block}
+.success-screen::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0}
+.success-screen.user-success::before{background:linear-gradient(90deg,var(--green),#80FFD0,transparent)}
+.success-screen.admin-success::before{background:linear-gradient(90deg,var(--a-accent),#88B8FF,transparent)}
+
+.success-icon{
+  width:64px;height:64px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 18px;font-size:28px;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.success-icon.user-ic{background:rgba(46,204,158,.15)}
+.success-icon.admin-ic{background:var(--a-dim)}
+.success-title{font-family:'DM Serif Display',serif;font-size:24px;margin-bottom:6px}
+.success-sub{font-size:13px;color:var(--faint);margin-bottom:24px}
+.role-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 20px;border-radius:30px;
+  font-size:13px;font-weight:600;margin-bottom:28px;
+}
+.role-badge.user-badge{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(201,168,76,.25)}
+.role-badge.admin-badge{background:var(--a-dim);color:var(--a-accent);border:1px solid rgba(74,142,245,.25)}
+
+/* redirect info */
+.redirect-info{
+  background:var(--navy4);border:1px solid var(--bsub);
+  border-radius:10px;padding:16px;margin-bottom:20px;text-align:left;
+}
+.ri-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--bsub)}
+.ri-row:last-child{border-bottom:none}
+.ri-icon{font-size:16px;width:24px;text-align:center;flex-shrink:0}
+.ri-label{font-size:11px;color:var(--faint);width:110px;flex-shrink:0}
+.ri-val{font-size:12.5px;font-weight:500}
+.ri-val.gold{color:var(--gold)}.ri-val.blue{color:var(--a-accent)}.ri-val.green{color:var(--green)}
+
+/* progress bar */
+.prog-wrap{margin-bottom:18px}
+.prog-label{font-size:11px;color:var(--faint);margin-bottom:7px;display:flex;justify-content:space-between}
+.prog-bar{height:5px;background:var(--navy5);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .1s linear}
+.prog-fill.user-fill{background:linear-gradient(90deg,var(--green),#80FFD0)}
+.prog-fill.admin-fill{background:linear-gradient(90deg,var(--a-accent),#88B8FF)}
+
+.btn-enter{
+  width:100%;border:none;border-radius:9px;padding:12px;
+  font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .2s;
+}
+.btn-enter.user-enter{background:var(--green);color:#0A0E1A}
+.btn-enter.user-enter:hover{background:#3DDAB0}
+.btn-enter.admin-enter{background:var(--a-accent);color:#fff}
+.btn-enter.admin-enter:hover{background:#6AA5FF}
+
+.back-link{font-size:12px;color:var(--faint);cursor:pointer;margin-top:12px;display:inline-block;transition:color .15s}
+.back-link:hover{color:var(--muted)}
+
+/* profile popup */
+.profile-overlay{position:fixed;inset:0;background:rgba(6,10,20,.68);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:500;padding:16px}
+.profile-overlay.show{display:flex}
+.profile-card{width:min(460px,96vw);background:var(--navy3);border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.55);overflow:hidden}
+.profile-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--bsub);background:linear-gradient(180deg,rgba(201,168,76,.06),transparent)}
+.profile-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text)}
+.profile-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--bsub);background:var(--navy4);color:var(--muted);cursor:pointer}
+.profile-close:hover{color:var(--text);border-color:var(--border)}
+.profile-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.profile-head{display:flex;align-items:center;gap:12px}
+.profile-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:16px;color:var(--navy);background:linear-gradient(135deg,var(--gold),#8B5E2A)}
+.profile-photo-actions{display:flex;align-items:center;gap:8px}
+.profile-photo-btn{border-radius:8px;border:1px solid var(--bsub);background:var(--navy4);color:var(--text);padding:7px 11px;font-size:11.5px;cursor:pointer}
+.profile-photo-btn:hover{border-color:var(--border)}
+.profile-photo-btn.danger{background:rgba(224,85,85,.1);color:var(--red);border-color:rgba(224,85,85,.24)}
+.profile-photo-btn:disabled{opacity:.5;cursor:not-allowed}
+.profile-name{font-size:16px;font-weight:600}
+.profile-email{font-size:12px;color:var(--faint);margin-top:2px}
+.profile-role{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 9px;border-radius:20px;margin-top:6px;border:1px solid transparent}
+.profile-role.user{background:var(--gold-dim);color:var(--gold);border-color:rgba(201,168,76,.22)}
+.profile-role.admin{background:var(--a-dim);color:var(--a-accent);border-color:rgba(74,142,245,.22)}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profile-cell{background:var(--navy4);border:1px solid var(--bsub);border-radius:10px;padding:10px 11px}
+.profile-k{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.profile-v{font-size:12.5px;color:var(--text)}
+.profile-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+.profile-btn{border-radius:8px;border:1px solid var(--bsub);background:var(--navy4);color:var(--text);padding:8px 12px;font-size:12px;cursor:pointer}
+.profile-btn:hover{border-color:var(--border)}
+.profile-btn.logout{background:rgba(224,85,85,.1);color:var(--red);border-color:rgba(224,85,85,.24)}
+.avt.has-photo,.a-avt.has-photo,.profile-avatar.has-photo{padding:0;overflow:hidden}
+.avatar-photo{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+
+/* ═══ DASHBOARD VIEWS ═══ */
+.dashboard{
+  display:none;flex-direction:column;height:100%;
+  animation:fadeIn .4s ease;
+}
+.dashboard.show{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Shared Dashboard Navigation ── */
+.u-topbar,.a-topbar{display:flex;align-items:center;justify-content:space-between;padding:0 26px;height:54px;flex-shrink:0;user-select:none;position:relative;z-index:40;overflow:visible}
+.u-nav,.a-nav{display:flex;align-items:stretch;list-style:none;gap:1px}
+.u-nav>li,.a-nav>li{position:relative;display:flex;align-items:stretch}
+.u-nav-link,.a-nav-link{display:flex;align-items:center;gap:6px;padding:0 12px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:color .18s,border-color .18s}
+.u-nav>li.open .u-chevron,.a-nav>li.open .u-chevron{transform:rotate(180deg);opacity:.9}
+.u-bc,.a-bc{display:flex;align-items:center;gap:7px;padding:8px 26px;background:var(--navy2);border-bottom:1px solid var(--bsub);font-size:11.5px;flex-shrink:0}
+
+/* ── User Dashboard ── */
+#userDash{background:var(--navy)}
+.u-topbar{background:var(--navy2);border-bottom:1px solid var(--border)}
+.u-brand-wrap{display:flex;align-items:center;gap:10px}
+.u-nav>li:hover>.u-nav-link{color:var(--text);border-bottom-color:rgba(201,168,76,.5)}
+.u-nav>li.active>.u-nav-link{color:var(--gold);border-bottom-color:var(--gold)}
+.u-chevron{width:10px;height:10px;margin-left:1px;transition:transform .22s;opacity:.4}
+.u-badge{background:var(--gold);color:var(--navy);font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px}
+.u-dd{position:absolute;top:calc(100% + 1px);left:0;background:var(--navy3);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;min-width:210px;padding:6px 0 8px;box-shadow:0 20px 44px rgba(0,0,0,.6);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none}
+.u-nav>li.open .u-dd{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .18s,transform .18s,visibility 0s;pointer-events:all}
+.u-dd::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.4}
+.u-dd.wide{min-width:380px}
+.u-dd-cols{display:grid;grid-template-columns:1fr 1fr}
+.dd-sec{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);padding:9px 13px 3px}
+.dd-div{height:1px;background:var(--bsub);margin:5px 12px}
+.dd-row{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;transition:background .14s}
+.dd-row:hover{background:rgba(201,168,76,.07)}
+.dd-row:hover .dd-ic{background:var(--gold-dim)}
+.dd-row:hover .dd-nm{color:var(--text)}
+.dd-ic{width:28px;height:28px;border-radius:7px;background:var(--navy4);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:background .14s}
+.dd-nm{font-size:12.5px;font-weight:500;color:var(--muted);transition:color .14s}
+.dd-ds{font-size:10.5px;color:var(--faint);margin-top:1px}
+.nb-right{display:flex;align-items:center;gap:7px}
+.nav-search{display:flex;align-items:center;gap:8px;min-width:195px;height:36px;padding:0 12px;border-radius:10px;background:#1A264D;border:1px solid rgba(240,237,229,.08);color:var(--muted)}
+.nav-search svg{opacity:.65;flex-shrink:0}
+.nav-search input{width:100%;border:none;outline:none;background:transparent;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px}
+.nav-search input::placeholder{color:rgba(240,237,229,.45)}
+.ibtn{width:32px;height:32px;border-radius:7px;background:var(--navy4);border:1px solid var(--bsub);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .2s;color:var(--muted)}
+.ibtn:hover{border-color:rgba(201,168,76,.3);color:var(--text)}
+.ndot{position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--gold);border-radius:50%;border:1.5px solid var(--navy2)}
+.avt{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B5E2A);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:12px;color:var(--navy);cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+.avt:hover{border-color:var(--gold)}
+.u-bc{color:var(--faint)}
+.bc-cur{color:var(--gold);font-weight:500}
+.u-page{flex:1;overflow-y:auto;padding:20px 26px;display:flex;flex-direction:column;gap:14px}
+.u-page::-webkit-scrollbar{width:3px}.u-page::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* user stat cards */
+.u-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ucard{background:var(--navy3);border:1px solid var(--bsub);border-radius:14px;padding:15px 17px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s}
+.ucard:hover{border-color:rgba(201,168,76,.28);transform:translateY(-2px)}
+.ucard.prim{background:linear-gradient(135deg,#141D35,#0F1E3D);border-color:rgba(201,168,76,.25)}
+.ucard::before{content:'';position:absolute;top:-28px;right:-28px;width:80px;height:80px;border-radius:50%;background:var(--gold-dim)}
+.uc-lbl{font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.uc-amt{font-family:'DM Serif Display',serif;font-size:22px}
+.ucard.prim .uc-amt{color:var(--gold)}
+.uc-cur{font-size:12px;color:var(--muted);margin-right:2px}
+.uc-ch{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:20px;margin-top:4px}
+.up{background:rgba(46,204,158,.1);color:var(--green)}.dn{background:rgba(224,85,85,.1);color:var(--red)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:20px}
+.chip.gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(201,168,76,.25)}
+.chip.green{background:rgba(46,204,158,.1);color:var(--green);border:1px solid rgba(46,204,158,.2)}
+.chip.red{background:rgba(224,85,85,.1);color:var(--red);border:1px solid rgba(224,85,85,.2)}
+.chip.blue{background:rgba(74,142,245,.1);color:var(--blue);border:1px solid rgba(74,142,245,.2)}
+.chip.purple{background:rgba(155,114,207,.1);color:#9B72CF;border:1px solid rgba(155,114,207,.2)}
+.u-qa{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--navy4);border:1px solid var(--bsub);border-radius:9px;padding:11px 6px;cursor:pointer;transition:all .2s;font-size:10.5px;color:var(--muted);text-align:center}
+.qa:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.qa-ic{width:30px;height:30px;border-radius:50%;background:var(--navy5);display:flex;align-items:center;justify-content:center;font-size:14px}
+.u-grid{display:grid;grid-template-columns:1fr 300px;gap:12px}
+.panel{border-radius:14px;padding:16px 18px}
+.u-panel{background:var(--navy3);border:1px solid var(--bsub)}
+.u-spend-card{height:190px;overflow:hidden}
+.u-spend-chart{display:block;width:100%!important;height:110px!important;max-height:110px!important}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pt{font-size:13.5px;font-weight:600}
+.pa{font-size:11.5px;color:var(--gold);cursor:pointer}
+.tx{display:flex;align-items:center;gap:11px;padding:8px 7px;border-radius:7px;cursor:pointer;transition:background .14s;margin:0 -7px}
+.tx:hover{background:var(--bsub)}
+.tx-ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tx-inf{flex:1;min-width:0}
+.tx-n{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-d{font-size:10.5px;color:var(--faint);margin-top:1px}
+.tx-a{font-size:12.5px;font-weight:500;font-family:'JetBrains Mono',monospace}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:9.5px;color:var(--faint);letter-spacing:.5px;text-transform:uppercase}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.finp{background:var(--navy4);border:1px solid var(--bsub);border-radius:7px;padding:8px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.finp:focus{border-color:rgba(201,168,76,.4)}
+.btn-gold{background:var(--gold);color:var(--navy);border:none;border-radius:7px;padding:9px 16px;font-size:12.5px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;transition:opacity .2s}
+.btn-gold:hover{opacity:.88}
+.dw{position:relative;width:100px;height:100px;margin:0 auto 12px}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dp{font-family:'DM Serif Display',serif;font-size:19px;color:var(--gold)}
+.dl{font-size:8.5px;color:var(--faint);letter-spacing:1px;text-transform:uppercase}
+.leg{display:flex;flex-direction:column;gap:5px}
+.li2{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted)}
+.ld{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.lp{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--faint)}
+.lb-lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-bottom:4px}
+.lb{height:4px;background:var(--navy5);border-radius:3px;overflow:hidden}
+.lbf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.ms{background:var(--navy4);border:1px solid var(--bsub);border-radius:9px;padding:9px 11px}
+.msl{font-size:8.5px;color:var(--faint);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.msv{font-size:15px;font-family:'DM Serif Display',serif}
+
+/* ── Admin Dashboard ── */
+#adminDash{background:var(--navy) /* same navy but with blue tint */ }
+/* Re-uses same layout classes but with blue accents via inline styles */
+.a-topbar{background:var(--navy2);border-bottom:1px solid var(--border)}
+.a-brand-logo{width:30px;height:30px;border-radius:7px;background:rgba(74,142,245,.13);border:1px solid rgba(74,142,245,.2);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:14px;color:var(--a-accent)}
+.a-brand-name{font-family:'DM Serif Display',serif;font-size:17px;color:var(--a-accent)}
+.a-nav>li:hover>.a-nav-link{color:var(--text);border-bottom-color:rgba(74,142,245,.5)}
+.a-nav>li.active>.a-nav-link{color:var(--a-accent);border-bottom-color:var(--a-accent)}
+.a-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px}
+.a-dd{position:absolute;top:calc(100% + 1px);left:0;background:#0F2030;border:1px solid rgba(74,142,245,.2);border-top:none;border-radius:0 0 12px 12px;min-width:210px;padding:6px 0 8px;box-shadow:0 20px 44px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility 0s .18s;pointer-events:none}
+.a-nav>li.open .a-dd{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .18s,transform .18s,visibility 0s;pointer-events:all}
+.a-dd::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--a-accent),transparent);opacity:.5}
+.a-dd.wide{min-width:380px}
+.a-dd-cols{display:grid;grid-template-columns:1fr 1fr}
+.a-dd-sec{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(232,244,255,.28);padding:9px 13px 3px}
+.a-dd-div{height:1px;background:rgba(232,244,255,.07);margin:5px 12px}
+.a-dd-row{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;transition:background .14s}
+.a-dd-row:hover{background:rgba(74,142,245,.08)}
+.a-dd-row:hover .a-dd-ic{background:var(--a-dim)}
+.a-dd-row:hover .a-dd-nm{color:#E8F4FF}
+.a-dd-ic{width:28px;height:28px;border-radius:7px;background:#152840;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:background .14s}
+.a-dd-nm{font-size:12.5px;font-weight:500;color:rgba(232,244,255,.5);transition:color .14s}
+.a-dd-ds{font-size:10.5px;color:rgba(232,244,255,.28);margin-top:1px}
+.a-avt{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--a-accent),#0C447C);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:12px;color:#fff;cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+.a-avt:hover{border-color:var(--a-accent)}
+.a-bc{color:rgba(232,244,255,.28)}
+.a-bc-cur{color:var(--a-accent);font-weight:500}
+.a-page{flex:1;overflow-y:auto;padding:20px 26px;display:flex;flex-direction:column;gap:14px;background:#07101A}
+.a-page::-webkit-scrollbar{width:3px}.a-page::-webkit-scrollbar-thumb{background:rgba(74,142,245,.2);border-radius:3px}
+.a-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.acard{background:#0F2030;border:1px solid rgba(232,244,255,.07);border-radius:14px;padding:15px 17px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s}
+.acard:hover{border-color:rgba(74,142,245,.3);transform:translateY(-2px)}
+.acard.alert{background:linear-gradient(135deg,#0F2030,#180D15);border-color:rgba(224,85,85,.25)}
+.acard::before{content:'';position:absolute;top:-28px;right:-28px;width:80px;height:80px;border-radius:50%;background:var(--a-dim)}
+.acard.alert::before{background:rgba(224,85,85,.08)}
+.acard.alert .ac-val{color:var(--red)}
+.ac-lbl{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(232,244,255,.28);margin-bottom:6px}
+.ac-val{font-family:'DM Serif Display',serif;font-size:22px;color:#E8F4FF}
+.ac-ch{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:20px;margin-top:4px}
+.ac-ch.aup{background:rgba(46,204,158,.1);color:var(--green)}.ac-ch.adn{background:rgba(224,85,85,.1);color:var(--red)}.ac-ch.awn{background:rgba(240,128,48,.1);color:var(--orange)}
+.achip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:20px}
+.achip.blue{background:var(--a-dim);color:var(--a-accent);border:1px solid rgba(74,142,245,.25)}
+.achip.red{background:rgba(224,85,85,.1);color:var(--red);border:1px solid rgba(224,85,85,.2)}
+.achip.green{background:rgba(46,204,158,.1);color:var(--green);border:1px solid rgba(46,204,158,.2)}
+.achip.orange{background:rgba(240,128,48,.1);color:var(--orange);border:1px solid rgba(240,128,48,.2)}
+.a-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.a-full{grid-column:1/-1}
+.a-panel{background:#0F2030;border:1px solid rgba(232,244,255,.07);border-radius:14px;padding:16px 18px}
+.a-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.a-pt{font-size:13.5px;font-weight:600;color:#E8F4FF}
+.a-pa{font-size:11.5px;color:var(--a-accent);cursor:pointer}
+.a-tbl{width:100%;border-collapse:collapse}
+.a-tbl th{font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(232,244,255,.28);padding:5px 9px;text-align:left;border-bottom:1px solid rgba(232,244,255,.07)}
+.a-tbl td{padding:9px 9px;font-size:12.5px;color:rgba(232,244,255,.55);border-bottom:1px solid rgba(232,244,255,.04);transition:background .14s}
+.a-tbl tr:hover td{background:rgba(74,142,245,.05);color:#E8F4FF}
+.a-tbl tr:last-child td{border-bottom:none}
+.u-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.sdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.al-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:8px;margin-bottom:7px;cursor:pointer}
+.al-item:last-child{margin-bottom:0}
+.al-item.crit{background:rgba(224,85,85,.08);border:1px solid rgba(224,85,85,.18)}
+.al-item.warn{background:rgba(240,128,48,.07);border:1px solid rgba(240,128,48,.15)}
+.al-item.info{background:var(--a-dim);border:1px solid rgba(74,142,245,.18)}
+.al-ic{font-size:15px;margin-top:1px;flex-shrink:0}
+.al-t{font-size:12px;font-weight:600}
+.al-d{font-size:10.5px;color:rgba(232,244,255,.28);margin-top:2px}
+.al-tm{font-size:10px;color:rgba(232,244,255,.28);margin-left:auto;flex-shrink:0}
+.hlth{display:flex;flex-direction:column;gap:9px}
+.hl{display:flex;flex-direction:column;gap:4px}
+.hl-top{display:flex;justify-content:space-between;font-size:11.5px}
+.hl-lbl{color:rgba(232,244,255,.55)}
+.hl-pct{font-family:'JetBrains Mono',monospace;font-size:11px}
+.hl-bar{height:4px;background:#1C3350;border-radius:3px;overflow:hidden}
+.hl-fill{height:100%;border-radius:3px;transition:width 1s}
+.kyc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kyc-c{background:#152840;border:1px solid rgba(232,244,255,.07);border-radius:9px;padding:12px;text-align:center}
+.kyc-n{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:2px;color:#E8F4FF}
+.kyc-l{font-size:9.5px;color:rgba(232,244,255,.28);letter-spacing:1px;text-transform:uppercase}
+.ap-item{display:flex;align-items:center;gap:10px;padding:8px 7px;border-radius:7px;cursor:pointer;transition:background .14s;margin:0 -7px}
+.ap-item:hover{background:rgba(74,142,245,.06)}
+.ap-ic{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ap-inf{flex:1;min-width:0}
+.ap-n{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E8F4FF}
+.ap-d{font-size:10.5px;color:rgba(232,244,255,.28);margin-top:1px}
+.ap-btns{display:flex;gap:5px;flex-shrink:0}
+.btn-ok{background:rgba(46,204,158,.12);color:var(--green);border:1px solid rgba(46,204,158,.25);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-ok:hover{background:rgba(46,204,158,.2)}
+.btn-no{background:rgba(224,85,85,.1);color:var(--red);border:1px solid rgba(224,85,85,.22);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-no:hover{background:rgba(224,85,85,.18)}
+
+@keyframes fU{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.a-cards,.u-cards{animation:fU .35s ease both}
+.a-grid,.u-grid{animation:fU .4s ease .08s both}
+</style>
+</head>
+<body>
+
+<!-- ════════ LOGIN SCREEN ════════ -->
+<div id="loginScreen" style="display:flex;flex-direction:column;height:100%">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <div><div class="brand-name">NexBank</div><div class="brand-tag">Secure Banking</div></div>
+    </div>
+    <div class="topbar-links">
+      <div class="tl act-u" id="tlUser" onclick="switchTab('user')">
+        <svg style="display:inline;vertical-align:middle;margin-right:4px" width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>User Login
+      </div>
+      <div class="tl" id="tlAdmin" onclick="switchTab('admin')">
+        <svg style="display:inline;vertical-align:middle;margin-right:4px" width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>Admin Login
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="bg-circle bg-c1"></div>
+    <div class="bg-circle bg-c2"></div>
+
+    <div class="card-wrap">
+      <!-- LOGIN FORM -->
+      <div id="loginCard" class="login-card">
+        <!-- Role tabs -->
+        <div class="role-tabs">
+          <div class="role-tab active-user" id="tabUser" onclick="switchTab('user')">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+            User
+          </div>
+          <div class="role-tab" id="tabAdmin" onclick="switchTab('admin')">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Admin
+          </div>
+        </div>
+
+        <!-- Header -->
+        <div class="card-head">
+          <div class="card-title user-title" id="cardTitle">Welcome Back, User</div>
+          <div class="card-sub" id="cardSub">NexBank personal banking portal mein login karein</div>
+        </div>
+
+        <!-- Demo credentials hint -->
+        <div class="demo-hint">
+          <div class="dh-ic">💡</div>
+          <div class="dh-text">
+            Demo credentials (click to fill):
+            <div class="dh-cred">
+              <div class="dh-row"><span class="dh-key">Email:</span><span class="dh-val" id="demoEmail" onclick="fillDemo('email')">user@nexbank.com</span></div>
+              <div class="dh-row"><span class="dh-key">Password:</span><span class="dh-val" id="demoPass" onclick="fillDemo('pass')">User@123</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-box" id="errorBox">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+          <span id="errorMsg">Invalid credentials. Please try again.</span>
+        </div>
+
+        <!-- Form -->
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="form-input-wrap">
+              <input class="form-input" type="email" id="emailInput" placeholder="Enter your email" autocomplete="email">
+              <span class="input-icon">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+              </span>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:20px">
+            <label class="form-label">Password</label>
+            <div class="form-input-wrap">
+              <input class="form-input" type="password" id="passInput" placeholder="Enter your password" autocomplete="current-password">
+              <button type="button" class="eye-btn" onclick="togglePass()">
+                <svg id="eyeIcon" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn-submit user-btn" id="submitBtn" type="submit">
+            <span class="btn-text">Sign In to NexBank</span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+
+        <div class="forgot">Forgot password? Reset karein →</div>
+        <div class="divider"><div class="div-line"></div><div class="div-text">Secured by JWT + 256-bit AES</div><div class="div-line"></div></div>
+      </div>
+
+      <!-- SUCCESS SCREEN -->
+      <div id="successScreen" class="success-screen">
+        <div class="success-icon user-ic" id="successIcon">✅</div>
+        <div class="success-title" id="successTitle">Login Successful!</div>
+        <div class="success-sub" id="successSub">Aapka role verify ho gaya hai</div>
+        <div class="role-badge user-badge" id="roleBadge">
+          <span id="roleIcon">👤</span>
+          <span id="roleLabel">User Portal</span>
+        </div>
+        <div class="redirect-info" id="redirectInfo">
+          <div class="ri-row">
+            <div class="ri-icon">👤</div>
+            <div class="ri-label">Logged in as</div>
+            <div class="ri-val gold" id="riName">Raj Kumar</div>
+          </div>
+          <div class="ri-row">
+            <div class="ri-icon">🎫</div>
+            <div class="ri-label">Role</div>
+            <div class="ri-val blue" id="riRole">User</div>
+          </div>
+          <div class="ri-row">
+            <div class="ri-icon">🔗</div>
+            <div class="ri-label">Redirecting to</div>
+            <div class="ri-val green" id="riRedirect">/user/dashboard</div>
+          </div>
+          <div class="ri-row">
+            <div class="ri-icon">🔐</div>
+            <div class="ri-label">Token</div>
+            <div class="ri-val" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint)" id="riToken">eyJhbGciOiJIUzI1NiJ9...</div>
+          </div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span id="progLabel">Redirecting to User Dashboard...</span><span id="progPct">0%</span></div>
+          <div class="prog-bar"><div class="prog-fill user-fill" id="progFill" style="width:0%"></div></div>
+        </div>
+        <button class="btn-enter user-enter" id="enterBtn" onclick="enterDashboard()">
+          Enter Dashboard Now →
+        </button>
+        <div class="back-link" onclick="goBack()">← Back to Login</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ USER DASHBOARD ════════ -->
+<div id="userDash" class="dashboard">
+  <nav class="u-topbar" style="background:var(--navy2);border-bottom:1px solid var(--border)">
+    <div class="u-brand-wrap">
+      <div style="width:30px;height:30px;border-radius:7px;background:var(--gold-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:14px;color:var(--gold)">N</div>
+      <div style="margin-left:10px"><div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--gold)">NexBank</div><div style="font-size:8px;color:var(--faint);letter-spacing:2px;text-transform:uppercase">Personal Banking</div></div>
+    </div>
+    <ul class="u-nav" id="uNav">
+      <li class="active"><div class="u-nav-link"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M2 4a2 2 0 012-2h3a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2V4zm9 8a2 2 0 012-2h3a2 2 0 012 2v4a2 2 0 01-2 2h-3a2 2 0 01-2-2v-4zM2 14a2 2 0 012-2h3a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2zm9-10a2 2 0 012-2h3a2 2 0 012 2v6a2 2 0 01-2 2h-3a2 2 0 01-2-2V4z"/></svg>Dashboard</div></li>
+      <li><div class="u-nav-link" onclick="uTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg>Accounts <span class="u-badge">3</span><svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="u-dd"><div class="dd-sec">My Accounts</div><div class="dd-row"><div class="dd-ic">🏦</div><div><div class="dd-nm">Savings Account</div><div class="dd-ds">HDFC •••• 4821 · ₹8,24,350</div></div><span class="chip gold" style="font-size:10px;padding:2px 8px">Primary</span></div><div class="dd-row"><div class="dd-ic">💳</div><div><div class="dd-nm">Current Account</div><div class="dd-ds">SBI •••• 2230</div></div></div><div class="dd-row"><div class="dd-ic">📊</div><div><div class="dd-nm">Fixed Deposit</div><div class="dd-ds">₹2,00,000 @ 7.2%</div></div></div><div class="dd-div"></div><div class="dd-sec">Actions</div><div class="dd-row"><div class="dd-ic">➕</div><div><div class="dd-nm">Open New Account</div><div class="dd-ds">Savings / Current / FD</div></div></div><div class="dd-row"><div class="dd-ic">📄</div><div><div class="dd-nm">Download Statement</div><div class="dd-ds">PDF · Excel · CSV</div></div></div></div>
+      </li>
+      <li><div class="u-nav-link" onclick="uTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z"/></svg>Transfers <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="u-dd wide"><div class="u-dd-cols"><div><div class="dd-sec">Fund Transfer</div><div class="dd-row"><div class="dd-ic">⚡</div><div><div class="dd-nm">IMPS</div><div class="dd-ds">Instant · 24×7</div></div></div><div class="dd-row"><div class="dd-ic">🏛️</div><div><div class="dd-nm">NEFT</div><div class="dd-ds">Same day</div></div></div><div class="dd-row"><div class="dd-ic">🚀</div><div><div class="dd-nm">RTGS</div><div class="dd-ds">High value · ₹2L+</div></div></div><div class="dd-row"><div class="dd-ic">📱</div><div><div class="dd-nm">UPI</div><div class="dd-ds">Scan QR / ID</div></div></div></div><div><div class="dd-sec">Manage</div><div class="dd-row"><div class="dd-ic">👥</div><div><div class="dd-nm">Beneficiaries</div><div class="dd-ds">Saved payees</div></div></div><div class="dd-row"><div class="dd-ic">🔁</div><div><div class="dd-nm">Recurring</div><div class="dd-ds">Auto-schedule</div></div></div><div class="dd-row"><div class="dd-ic">🌐</div><div><div class="dd-nm">International</div><div class="dd-ds">SWIFT / Forex</div></div></div><div class="dd-row"><div class="dd-ic">📜</div><div><div class="dd-nm">Transfer History</div><div class="dd-ds">Receipts & logs</div></div></div></div></div></div>
+      </li>
+      <li><div class="u-nav-link" onclick="uTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>Payments <span class="u-badge">2</span><svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="u-dd"><div class="dd-sec">Pay Bills</div><div class="dd-row"><div class="dd-ic">💡</div><div><div class="dd-nm">Electricity</div><div class="dd-ds">BESCOM · Due Mar 20</div></div><span class="chip red" style="font-size:10px;padding:2px 8px">Due</span></div><div class="dd-row"><div class="dd-ic">📶</div><div><div class="dd-nm">Mobile / DTH</div><div class="dd-ds">Recharge & postpaid</div></div></div><div class="dd-row"><div class="dd-ic">🚰</div><div><div class="dd-nm">Water / Gas</div><div class="dd-ds">Utility payments</div></div></div><div class="dd-row"><div class="dd-ic">🏥</div><div><div class="dd-nm">Insurance</div><div class="dd-ds">LIC · Health · Vehicle</div></div><span class="chip red" style="font-size:10px;padding:2px 8px">Due</span></div><div class="dd-div"></div><div class="dd-row"><div class="dd-ic">⚙️</div><div><div class="dd-nm">Autopay Setup</div><div class="dd-ds">Auto-debit recurring</div></div></div></div>
+      </li>
+      <li><div class="u-nav-link" onclick="uTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>Loans &amp; FD <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="u-dd"><div class="dd-sec">Active Loans</div><div class="dd-row"><div class="dd-ic">🏠</div><div><div class="dd-nm">Home Loan</div><div class="dd-ds">₹32.8L · 8.5% p.a.</div></div></div><div class="dd-row"><div class="dd-ic">🚗</div><div><div class="dd-nm">Car Loan</div><div class="dd-ds">₹4.2L · 9.1% p.a.</div></div></div><div class="dd-div"></div><div class="dd-sec">Invest / Apply</div><div class="dd-row"><div class="dd-ic">📋</div><div><div class="dd-nm">Apply for Loan</div><div class="dd-ds">Home · Personal · Gold</div></div></div><div class="dd-row"><div class="dd-ic">🔒</div><div><div class="dd-nm">Fixed Deposit</div><div class="dd-ds">Up to 7.5% p.a.</div></div></div><div class="dd-row"><div class="dd-ic">🧮</div><div><div class="dd-nm">EMI Calculator</div><div class="dd-ds">Plan before you apply</div></div></div></div>
+      </li>
+      <li><div class="u-nav-link" onclick="uTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm3 7h2v3H6v-3zm3-4h2v7H9V8zm3 2h2v5h-2v-5z"/></svg>Analytics <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="u-dd"><div class="dd-sec">Insights</div><div class="dd-row"><div class="dd-ic">📊</div><div><div class="dd-nm">Spend Analysis</div><div class="dd-ds">Category breakdown</div></div></div><div class="dd-row"><div class="dd-ic">📈</div><div><div class="dd-nm">Income vs Expense</div><div class="dd-ds">Monthly trends</div></div></div><div class="dd-row"><div class="dd-ic">🎯</div><div><div class="dd-nm">Budget Tracker</div><div class="dd-ds">Set category limits</div></div></div><div class="dd-div"></div><div class="dd-row"><div class="dd-ic">📄</div><div><div class="dd-nm">Monthly Report</div><div class="dd-ds">Auto PDF summary</div></div></div><div class="dd-row"><div class="dd-ic">🧾</div><div><div class="dd-nm">Annual Statement</div><div class="dd-ds">Tax-ready report</div></div></div></div>
+      </li>
+    </ul>
+    <div class="nb-right">
+      <label class="nav-search" aria-label="Search">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.5 3a5.5 5.5 0 104.473 8.7l3.664 3.663a1 1 0 001.414-1.414l-3.663-3.664A5.5 5.5 0 008.5 3zM5 8.5a3.5 3.5 0 117 0 3.5 3.5 0 01-7 0z" clip-rule="evenodd"/></svg>
+        <input type="text" placeholder="Search..." autocomplete="off">
+      </label>
+      <div class="ibtn"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6z"/><path d="M10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg><div class="ndot"></div></div>
+      <div class="avt" id="uAvt" onclick="openProfilePanel('User')">RK</div>
+    </div>
+  </nav>
+  <div class="u-bc">NexBank <span style="opacity:.3">›</span> <span class="bc-cur">Dashboard</span></div>
+  <main class="u-page" style="background:var(--navy)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-family:'DM Serif Display',serif;font-size:20px">Good morning, <span id="uWelcomeName">Raj</span> 👋</div><div style="font-size:11.5px;color:var(--faint);margin-top:3px">Sunday, 15 March 2026 · Role: <span style="color:var(--gold);font-weight:500">User</span></div></div>
+      <div style="display:flex;gap:7px"><span class="chip gold">● Live</span><span class="chip green">Premium Member</span></div>
+    </div>
+    <div class="u-cards">
+      <div class="ucard prim"><div class="uc-lbl">Total Balance</div><div class="uc-amt"><span class="uc-cur">₹</span>12,84,350</div><span class="uc-ch up">▲ 8.4% this month</span><div style="font-size:9.5px;color:var(--faint);margin-top:8px;font-family:'JetBrains Mono',monospace;letter-spacing:.8px">HDFC •••• 4821</div></div>
+      <div class="ucard"><div class="uc-lbl">Monthly Spend</div><div class="uc-amt"><span class="uc-cur">₹</span>38,240</div><span class="uc-ch dn">▼ 3.2% vs last</span><div style="font-size:9.5px;color:var(--faint);margin-top:8px">Budget: ₹50,000</div></div>
+      <div class="ucard"><div class="uc-lbl">Investments</div><div class="uc-amt"><span class="uc-cur">₹</span>5,42,800</div><span class="uc-ch up">▲ 14.7% returns</span><div style="font-size:9.5px;color:var(--faint);margin-top:8px">MF + FD portfolio</div></div>
+      <div class="ucard"><div class="uc-lbl">EMI This Month</div><div class="uc-amt"><span class="uc-cur">₹</span>26,650</div><span class="uc-ch dn">Home + Car loan</span><div style="font-size:9.5px;color:var(--faint);margin-top:8px">Next: Apr 10</div></div>
+    </div>
+    <div class="u-qa">
+      <div class="qa"><div class="qa-ic">↑</div>Send Money</div>
+      <div class="qa"><div class="qa-ic">↓</div>Receive</div>
+      <div class="qa"><div class="qa-ic">📱</div>UPI Pay</div>
+      <div class="qa"><div class="qa-ic">💡</div>Pay Bills</div>
+      <div class="qa"><div class="qa-ic">🔒</div>Fixed Deposit</div>
+      <div class="qa"><div class="qa-ic">📊</div>Invest Now</div>
+    </div>
+    <div class="u-grid">
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div class="panel u-panel u-spend-card"><div class="ph"><div class="pt">Spending Overview</div><div style="display:flex;gap:4px"><span style="font-size:11px;padding:3px 9px;border-radius:6px;cursor:pointer;background:var(--gold-dim);color:var(--gold)">6M</span><span style="font-size:11px;padding:3px 9px;border-radius:6px;cursor:pointer;color:var(--faint)">1Y</span></div></div><canvas id="uChart" class="u-spend-chart"></canvas></div>
+        <div class="panel u-panel"><div class="ph"><div class="pt">Recent Transactions</div><div class="pa">View all →</div></div>
+          <div class="tx"><div class="tx-ic" style="background:rgba(46,204,158,.12)">💼</div><div class="tx-inf"><div class="tx-n">Salary Credit — Tata Consultancy</div><div class="tx-d">Mar 15 · 10:32 AM</div></div><div style="text-align:right"><div class="tx-a" style="color:var(--green)">+₹1,20,000</div><span class="chip green" style="font-size:9.5px;margin-top:2px">Completed</span></div></div>
+          <div class="tx"><div class="tx-ic" style="background:rgba(74,142,245,.12)">🛒</div><div class="tx-inf"><div class="tx-n">Amazon — Electronics</div><div class="tx-d">Mar 14 · 3:15 PM</div></div><div style="text-align:right"><div class="tx-a" style="color:var(--muted)">−₹8,499</div><span class="chip blue" style="font-size:9.5px;margin-top:2px">Shopping</span></div></div>
+          <div class="tx"><div class="tx-ic" style="background:rgba(201,168,76,.12)">⚡</div><div class="tx-inf"><div class="tx-n">Electricity Bill — BESCOM</div><div class="tx-d">Mar 13 · 11:00 AM</div></div><div style="text-align:right"><div class="tx-a" style="color:var(--muted)">−₹2,340</div><span class="chip gold" style="font-size:9.5px;margin-top:2px">Utilities</span></div></div>
+          <div class="tx"><div class="tx-ic" style="background:rgba(155,114,207,.12)">🏠</div><div class="tx-inf"><div class="tx-n">Home Loan EMI — SBI</div><div class="tx-d">Mar 10 · 9:00 AM</div></div><div style="text-align:right"><div class="tx-a" style="color:var(--muted)">−₹22,450</div><span class="chip purple" style="font-size:9.5px;margin-top:2px">EMI</span></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div class="panel u-panel"><div class="ph"><div class="pt">Quick Transfer</div><span class="chip gold">IMPS/NEFT</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="fi"><div class="fl">Recipient Acc. No.</div><input class="finp" placeholder="Account number"></div>
+            <div class="fr"><div class="fi"><div class="fl">IFSC</div><input class="finp" placeholder="HDFC0001234"></div><div class="fi"><div class="fl">Amount ₹</div><input class="finp" placeholder="0.00"></div></div>
+            <button class="btn-gold">Transfer Now →</button>
+          </div>
+        </div>
+        <div class="panel u-panel"><div class="ph"><div class="pt">Spend Categories</div><div class="pa">Mar 2026</div></div>
+          <div class="dw"><canvas id="uDonut" width="100" height="100"></canvas><div class="dc"><div class="dp">64%</div><div class="dl">Saved</div></div></div>
+          <div class="leg"><div class="li2"><div class="ld" style="background:#4A8EF5"></div>Shopping<div class="lp">28%</div></div><div class="li2"><div class="ld" style="background:#C9A84C"></div>Utilities<div class="lp">18%</div></div><div class="li2"><div class="ld" style="background:#9B72CF"></div>EMI/Loans<div class="lp">35%</div></div><div class="li2"><div class="ld" style="background:#E05555"></div>Food<div class="lp">12%</div></div></div>
+        </div>
+        <div class="panel u-panel"><div class="ph"><div class="pt">Home Loan</div><span class="chip red">Active</span></div>
+          <div class="mg"><div class="ms"><div class="msl">Total</div><div class="msv">₹45L</div></div><div class="ms"><div class="msl">Outstanding</div><div class="msv" style="color:var(--green)">₹32.8L</div></div></div>
+          <div class="lb-lbl"><span>Repaid 27%</span><span>₹22,450/mo</span></div><div class="lb"><div class="lbf" style="width:27%"></div></div>
+          <div style="font-size:10.5px;color:var(--faint);margin-top:6px">Next EMI: April 10, 2026</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ════════ ADMIN DASHBOARD ════════ -->
+<div id="adminDash" class="dashboard">
+  <nav class="a-topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="a-brand-logo">A</div>
+      <div><div class="a-brand-name">NexBank Admin</div><div style="font-size:8px;color:rgba(232,244,255,.28);letter-spacing:2px;text-transform:uppercase">Control Panel</div></div>
+    </div>
+    <ul class="a-nav" id="aNav">
+      <li class="active"><div class="a-nav-link" onclick="aTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>User Management <span class="a-badge">12</span><svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="a-dd"><div class="a-dd-sec">Users</div><div class="a-dd-row"><div class="a-dd-ic">👥</div><div><div class="a-dd-nm">All Users</div><div class="a-dd-ds">View &amp; manage accounts</div></div></div><div class="a-dd-row"><div class="a-dd-ic">🆕</div><div><div class="a-dd-nm">New Registrations</div><div class="a-dd-ds">Pending KYC approval</div></div><span class="achip orange" style="font-size:9px;padding:2px 7px">12</span></div><div class="a-dd-row"><div class="a-dd-ic">🚫</div><div><div class="a-dd-nm">Blocked / Suspended</div><div class="a-dd-ds">Flagged accounts</div></div></div><div class="a-dd-row"><div class="a-dd-ic">⭐</div><div><div class="a-dd-nm">Premium Members</div><div class="a-dd-ds">VIP &amp; priority tier</div></div></div><div class="a-dd-div"></div><div class="a-dd-row"><div class="a-dd-ic">📋</div><div><div class="a-dd-nm">KYC Verification</div><div class="a-dd-ds">Document approval queue</div></div><span class="achip red" style="font-size:9px;padding:2px 7px">8</span></div><div class="a-dd-row"><div class="a-dd-ic">🔐</div><div><div class="a-dd-nm">Role Management</div><div class="a-dd-ds">Admin / Manager / Staff</div></div></div></div>
+      </li>
+      <li><div class="a-nav-link" onclick="aTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z"/></svg>Transactions <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="a-dd wide"><div class="a-dd-cols"><div><div class="a-dd-sec">Monitor</div><div class="a-dd-row"><div class="a-dd-ic">📋</div><div><div class="a-dd-nm">All Transactions</div><div class="a-dd-ds">Complete ledger</div></div></div><div class="a-dd-row"><div class="a-dd-ic">⏳</div><div><div class="a-dd-nm">Pending Approvals</div><div class="a-dd-ds">Awaiting clearance</div></div><span class="achip orange" style="font-size:9px;padding:2px 7px">5</span></div><div class="a-dd-row"><div class="a-dd-ic">🚨</div><div><div class="a-dd-nm">Flagged / Suspicious</div><div class="a-dd-ds">Fraud detection</div></div><span class="achip red" style="font-size:9px;padding:2px 7px">3</span></div><div class="a-dd-row"><div class="a-dd-ic">↩️</div><div><div class="a-dd-nm">Refunds</div><div class="a-dd-ds">Dispute resolution</div></div></div></div><div><div class="a-dd-sec">Reports</div><div class="a-dd-row"><div class="a-dd-ic">📊</div><div><div class="a-dd-nm">Daily Summary</div><div class="a-dd-ds">Today's stats</div></div></div><div class="a-dd-row"><div class="a-dd-ic">📈</div><div><div class="a-dd-nm">Monthly Report</div><div class="a-dd-ds">Volume &amp; revenue</div></div></div><div class="a-dd-row"><div class="a-dd-ic">💹</div><div><div class="a-dd-nm">Reconciliation</div><div class="a-dd-ds">NEFT / RTGS / IMPS</div></div></div><div class="a-dd-row"><div class="a-dd-ic">📤</div><div><div class="a-dd-nm">Export Data</div><div class="a-dd-ds">CSV · PDF · Excel</div></div></div></div></div></div>
+      </li>
+      <li><div class="a-nav-link" onclick="aTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>Loans &amp; KYC <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="a-dd"><div class="a-dd-sec">Loan Management</div><div class="a-dd-row"><div class="a-dd-ic">📋</div><div><div class="a-dd-nm">Loan Applications</div><div class="a-dd-ds">Review &amp; approve</div></div><span class="achip orange" style="font-size:9px;padding:2px 7px">7</span></div><div class="a-dd-row"><div class="a-dd-ic">✅</div><div><div class="a-dd-nm">Active Loans</div><div class="a-dd-ds">All disbursed loans</div></div></div><div class="a-dd-row"><div class="a-dd-ic">⚠️</div><div><div class="a-dd-nm">Overdue EMIs</div><div class="a-dd-ds">NPA &amp; default tracking</div></div><span class="achip red" style="font-size:9px;padding:2px 7px">4</span></div><div class="a-dd-div"></div><div class="a-dd-sec">KYC</div><div class="a-dd-row"><div class="a-dd-ic">🪪</div><div><div class="a-dd-nm">Document Review</div><div class="a-dd-ds">Aadhaar · PAN · Passport</div></div><span class="achip orange" style="font-size:9px;padding:2px 7px">8</span></div><div class="a-dd-row"><div class="a-dd-ic">✔️</div><div><div class="a-dd-nm">Verified Users</div><div class="a-dd-ds">KYC approved list</div></div></div></div>
+      </li>
+      <li><div class="a-nav-link" onclick="aTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v1l-6 4-6-4V4z"/><path d="M4 8.5l6 4 6-4V16a2 2 0 01-2 2H6a2 2 0 01-2-2V8.5z"/></svg>Reports &amp; Audit <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="a-dd"><div class="a-dd-sec">Compliance</div><div class="a-dd-row"><div class="a-dd-ic">📑</div><div><div class="a-dd-nm">Audit Logs</div><div class="a-dd-ds">Full activity trail</div></div></div><div class="a-dd-row"><div class="a-dd-ic">🔎</div><div><div class="a-dd-nm">AML Reports</div><div class="a-dd-ds">Anti-money laundering</div></div></div><div class="a-dd-row"><div class="a-dd-ic">🏛️</div><div><div class="a-dd-nm">RBI Reports</div><div class="a-dd-ds">Regulatory submissions</div></div></div><div class="a-dd-div"></div><div class="a-dd-row"><div class="a-dd-ic">⬇️</div><div><div class="a-dd-nm">Export Reports</div><div class="a-dd-ds">PDF · Excel · CSV</div></div></div></div>
+      </li>
+      <li><div class="a-nav-link" onclick="aTog(this.closest('li'))"><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>System <svg class="u-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></div>
+        <div class="a-dd"><div class="a-dd-sec">Configuration</div><div class="a-dd-row"><div class="a-dd-ic">⚙️</div><div><div class="a-dd-nm">Bank Settings</div><div class="a-dd-ds">Interest rates · Limits</div></div></div><div class="a-dd-row"><div class="a-dd-ic">🔐</div><div><div class="a-dd-nm">Security Policies</div><div class="a-dd-ds">Password · 2FA · Sessions</div></div></div><div class="a-dd-row"><div class="a-dd-ic">🔔</div><div><div class="a-dd-nm">Notifications</div><div class="a-dd-ds">SMS · Email templates</div></div></div><div class="a-dd-div"></div><div class="a-dd-sec">Infrastructure</div><div class="a-dd-row"><div class="a-dd-ic">💻</div><div><div class="a-dd-nm">System Health</div><div class="a-dd-ds">API · DB · Cache status</div></div></div><div class="a-dd-row"><div class="a-dd-ic">📝</div><div><div class="a-dd-nm">Error Logs</div><div class="a-dd-ds">Application exceptions</div></div></div></div>
+      </li>
+    </ul>
+    <div class="nb-right">
+      <label class="nav-search" aria-label="Search">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.5 3a5.5 5.5 0 104.473 8.7l3.664 3.663a1 1 0 001.414-1.414l-3.663-3.664A5.5 5.5 0 008.5 3zM5 8.5a3.5 3.5 0 117 0 3.5 3.5 0 01-7 0z" clip-rule="evenodd"/></svg>
+        <input type="text" placeholder="Search..." autocomplete="off">
+      </label>
+      <div class="ibtn"><svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6z"/><path d="M10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg><div class="ndot"></div></div>
+      <div class="a-avt" id="aAvt" onclick="openProfilePanel('Admin')">SA</div>
+    </div>
+  </nav>
+  <div class="a-bc">NexBank Admin <span style="opacity:.3">›</span> <span class="a-bc-cur">Dashboard</span></div>
+  <main class="a-page">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-family:'DM Serif Display',serif;font-size:20px;color:#E8F4FF">Admin Control Panel — Welcome, <span id="aWelcomeName">Super Admin</span></div><div style="font-size:11.5px;color:rgba(232,244,255,.28);margin-top:3px">Sunday, 15 March 2026 · Role: <span style="color:var(--a-accent);font-weight:500">Admin</span></div></div>
+      <div style="display:flex;gap:7px"><span class="achip blue">● System Online</span><span class="achip orange">12 KYC Pending</span><span class="achip red">3 Fraud Alerts</span></div>
+    </div>
+    <div class="a-cards">
+      <div class="acard"><div class="ac-lbl">Total Users</div><div class="ac-val">48,320</div><span class="ac-ch aup">▲ 142 today</span><div style="font-size:9px;color:rgba(232,244,255,.28);margin-top:6px">Active accounts</div></div>
+      <div class="acard"><div class="ac-lbl">Today's Volume</div><div class="ac-val" style="font-size:19px">₹2.4Cr</div><span class="ac-ch aup">▲ 18% vs yesterday</span><div style="font-size:9px;color:rgba(232,244,255,.28);margin-top:6px">Transaction total</div></div>
+      <div class="acard"><div class="ac-lbl">Active Loans</div><div class="ac-val">3,284</div><span class="ac-ch adn">▼ 12 overdue</span><div style="font-size:9px;color:rgba(232,244,255,.28);margin-top:6px">₹128Cr disbursed</div></div>
+      <div class="acard"><div class="ac-lbl">KYC Pending</div><div class="ac-val" style="color:var(--orange)">12</div><span class="ac-ch awn">⏳ Awaiting review</span><div style="font-size:9px;color:rgba(232,244,255,.28);margin-top:6px">Avg 1.2 days</div></div>
+      <div class="acard alert"><div class="ac-lbl">Fraud Alerts</div><div class="ac-val">3</div><span class="ac-ch adn">▲ Critical</span><div style="font-size:9px;color:rgba(232,244,255,.28);margin-top:6px">Needs action</div></div>
+    </div>
+    <div class="a-grid">
+      <div class="a-panel"><div class="a-ph"><div class="a-pt">Recent User Registrations</div><div class="a-pa">View all →</div></div>
+        <table class="a-tbl">
+          <tr><th>User</th><th>Account</th><th>KYC</th><th>Status</th></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="u-av" style="background:rgba(74,142,245,.18);color:var(--a-accent)">PK</div><div><div style="font-weight:500;color:#E8F4FF">Priya Kapoor</div></div></div></td><td style="font-family:'JetBrains Mono',monospace;font-size:11px">SAV-48320</td><td><span class="achip green" style="font-size:9px;padding:2px 7px">Verified</span></td><td><span class="sdot" style="background:var(--green)"></span>Active</td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="u-av" style="background:rgba(240,128,48,.15);color:var(--orange)">AM</div><div><div style="font-weight:500;color:#E8F4FF">Arjun Mehta</div></div></div></td><td style="font-family:'JetBrains Mono',monospace;font-size:11px">SAV-48319</td><td><span class="achip orange" style="font-size:9px;padding:2px 7px">Pending</span></td><td><span class="sdot" style="background:var(--orange)"></span>KYC Wait</td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="u-av" style="background:rgba(224,85,85,.15);color:var(--red)">VJ</div><div><div style="font-weight:500;color:#E8F4FF">Vikram Joshi</div></div></div></td><td style="font-family:'JetBrains Mono',monospace;font-size:11px">SAV-48317</td><td><span class="achip red" style="font-size:9px;padding:2px 7px">Rejected</span></td><td><span class="sdot" style="background:var(--red)"></span>Suspended</td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="u-av" style="background:rgba(46,204,158,.15);color:var(--green)">NK</div><div><div style="font-weight:500;color:#E8F4FF">Neha Kumar</div></div></div></td><td style="font-family:'JetBrains Mono',monospace;font-size:11px">SAV-48316</td><td><span class="achip green" style="font-size:9px;padding:2px 7px">Verified</span></td><td><span class="sdot" style="background:var(--green)"></span>Active</td></tr>
+        </table>
+      </div>
+      <div class="a-panel"><div class="a-ph"><div class="a-pt">System Alerts</div><span class="achip red" style="font-size:10px">3 Critical</span></div>
+        <div class="al-item crit"><div class="al-ic">🚨</div><div><div class="al-t" style="color:var(--red)">Fraud Detected — VJ Account</div><div class="al-d">3 rapid ₹50K transfers. Frozen.</div></div><div class="al-tm">2m</div></div>
+        <div class="al-item warn"><div class="al-ic">⚠️</div><div><div class="al-t" style="color:var(--orange)">Large RTGS — Dual Auth Needed</div><div class="al-d">₹18,40,000 awaiting approval.</div></div><div class="al-tm">14m</div></div>
+        <div class="al-item warn"><div class="al-ic">📋</div><div><div class="al-t" style="color:var(--orange)">EMI Default — 4 Accounts</div><div class="al-d">30+ days overdue. NPA risk.</div></div><div class="al-tm">1h</div></div>
+        <div class="al-item info"><div class="al-ic">✅</div><div><div class="al-t" style="color:var(--a-accent)">Daily Backup Complete</div><div class="al-d">SQL Server → Azure Blob 2.4GB done.</div></div><div class="al-tm">3h</div></div>
+      </div>
+      <div class="a-panel"><div class="a-ph"><div class="a-pt">Pending Approvals</div><span class="achip orange" style="font-size:10px">5 items</span></div>
+        <div class="ap-item"><div class="ap-ic" style="background:rgba(74,142,245,.12)">🏠</div><div class="ap-inf"><div class="ap-n">Home Loan — Priya · ₹35L</div><div class="ap-d">CIBIL 768 · Submitted Mar 14</div></div><div class="ap-btns"><button class="btn-ok">Approve</button><button class="btn-no">Reject</button></div></div>
+        <div class="ap-item"><div class="ap-ic" style="background:rgba(240,128,48,.12)">🪪</div><div class="ap-inf"><div class="ap-n">KYC — Arjun Mehta</div><div class="ap-d">Aadhaar + PAN submitted</div></div><div class="ap-btns"><button class="btn-ok">Approve</button><button class="btn-no">Reject</button></div></div>
+        <div class="ap-item"><div class="ap-ic" style="background:rgba(155,114,207,.12)">🚀</div><div class="ap-inf"><div class="ap-n">RTGS ₹18,40,000 · AM-2204</div><div class="ap-d">Dual auth required</div></div><div class="ap-btns"><button class="btn-ok">Approve</button><button class="btn-no">Reject</button></div></div>
+        <div class="ap-item"><div class="ap-ic" style="background:rgba(201,168,76,.12)">🚗</div><div class="ap-inf"><div class="ap-n">Car Loan — Neha · ₹8.5L</div><div class="ap-d">CIBIL 741 · Submitted Mar 13</div></div><div class="ap-btns"><button class="btn-ok">Approve</button><button class="btn-no">Reject</button></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="a-panel"><div class="a-ph"><div class="a-pt">System Health</div><span class="achip green" style="font-size:10px">All OK</span></div>
+          <div class="hlth">
+            <div class="hl"><div class="hl-top"><span class="hl-lbl">.NET 8 API Server</span><span class="hl-pct" style="color:var(--green)">99.8%</span></div><div class="hl-bar"><div class="hl-fill" style="width:99.8%;background:var(--green)"></div></div></div>
+            <div class="hl"><div class="hl-top"><span class="hl-lbl">SQL Server Database</span><span class="hl-pct" style="color:var(--green)">98.2%</span></div><div class="hl-bar"><div class="hl-fill" style="width:98.2%;background:var(--green)"></div></div></div>
+            <div class="hl"><div class="hl-top"><span class="hl-lbl">Redis Cache</span><span class="hl-pct" style="color:var(--green)">100%</span></div><div class="hl-bar"><div class="hl-fill" style="width:100%;background:var(--green)"></div></div></div>
+            <div class="hl"><div class="hl-top"><span class="hl-lbl">RabbitMQ</span><span class="hl-pct" style="color:var(--orange)">76%</span></div><div class="hl-bar"><div class="hl-fill" style="width:76%;background:var(--orange)"></div></div></div>
+            <div class="hl"><div class="hl-top"><span class="hl-lbl">CPU Usage</span><span class="hl-pct" style="color:var(--a-accent)">42%</span></div><div class="hl-bar"><div class="hl-fill" style="width:42%;background:var(--a-accent)"></div></div></div>
+          </div>
+        </div>
+        <div class="a-panel"><div class="a-ph"><div class="a-pt">KYC Overview</div></div>
+          <div class="kyc-row"><div class="kyc-c"><div class="kyc-n" style="color:var(--green)">42,180</div><div class="kyc-l">Verified</div></div><div class="kyc-c"><div class="kyc-n" style="color:var(--orange)">12</div><div class="kyc-l">Pending</div></div><div class="kyc-c"><div class="kyc-n" style="color:var(--red)">128</div><div class="kyc-l">Rejected</div></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="profile-overlay" id="profileOverlay" onclick="handleProfileOverlay(event)">
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="profile-title" id="profileTitle">Profile</div>
+      <button class="profile-close" type="button" onclick="closeProfilePanel()">✕</button>
+    </div>
+    <div class="profile-body">
+      <div class="profile-head">
+        <div class="profile-avatar" id="profileAvatar">RK</div>
+        <div>
+          <div class="profile-name" id="profileName">Raj Kumar</div>
+          <div class="profile-email" id="profileEmail">user@nexbank.com</div>
+          <div class="profile-role user" id="profileRole">User</div>
+        </div>
+      </div>
+      <div class="profile-photo-actions">
+        <input type="file" id="profilePhotoInput" accept="image/*" style="display:none" onchange="handleProfilePhotoUpload(event)">
+        <button class="profile-photo-btn" type="button" onclick="document.getElementById('profilePhotoInput').click()">Upload Photo</button>
+        <button class="profile-photo-btn danger" id="profileRemoveBtn" type="button" onclick="removeProfilePhoto()">Remove Photo</button>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-cell"><div class="profile-k">Role</div><div class="profile-v" id="profileRoleValue">User</div></div>
+        <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v" id="profileStatus">Active</div></div>
+        <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v" id="profilePortal">User Dashboard</div></div>
+        <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v" id="profileLastLogin">Today</div></div>
+      </div>
+      <div class="profile-actions">
+        <button class="profile-btn" type="button" onclick="closeProfilePanel()">Close</button>
+        <button class="profile-btn logout" type="button" onclick="logoutFromProfile()">Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ══ MOCK USER DATABASE ══
+const USERS = {
+  'user@nexbank.com':  { password:'User@123',  role:'User',  name:'Raj Kumar',    initials:'RK' },
+  'priya@nexbank.com': { password:'User@456',  role:'User',  name:'Priya Kapoor', initials:'PK' },
+  'admin@nexbank.com': { password:'Admin@123', role:'Admin', name:'Super Admin',  initials:'SA' },
+  'manager@nexbank.com':{ password:'Mgr@123',  role:'Admin', name:'Rahul Manager',initials:'RM' },
+};
+
+let currentRole = 'user';
+let redirectTimer = null;
+
+function getStoredProfilePhoto(email) {
+  if (!email) return '';
+  return localStorage.getItem('nexbank_profile_photo_' + email) || '';
+}
+
+function setStoredProfilePhoto(email, photoDataUrl) {
+  if (!email) return;
+  localStorage.setItem('nexbank_profile_photo_' + email, photoDataUrl);
+}
+
+function clearStoredProfilePhoto(email) {
+  if (!email) return;
+  localStorage.removeItem('nexbank_profile_photo_' + email);
+}
+
+function renderAvatarNode(el, initials, gradient, photoDataUrl) {
+  if (!el) return;
+  if (photoDataUrl) {
+    el.classList.add('has-photo');
+    el.style.background = 'transparent';
+    el.textContent = '';
+    el.innerHTML = '<img class="avatar-photo" alt="Profile photo" src="' + photoDataUrl + '">';
+  } else {
+    el.classList.remove('has-photo');
+    el.innerHTML = '';
+    el.textContent = initials;
+    el.style.background = gradient;
+  }
+}
+
+function syncDashboardAvatars(userData) {
+  const initials = userData.initials || (userData.role === 'Admin' ? 'SA' : 'RK');
+  renderAvatarNode(document.getElementById('uAvt'), initials, 'linear-gradient(135deg,var(--gold),#8B5E2A)', userData.profileImage || '');
+  renderAvatarNode(document.getElementById('aAvt'), initials, 'linear-gradient(135deg,var(--a-accent),#0C447C)', userData.profileImage || '');
+}
+
+// ══ TAB SWITCH ══
+function switchTab(role) {
+  currentRole = role;
+  const isAdmin = role === 'admin';
+  const card = document.getElementById('loginCard');
+  const tabU = document.getElementById('tabUser');
+  const tabA = document.getElementById('tabAdmin');
+  const tlU  = document.getElementById('tlUser');
+  const tlA  = document.getElementById('tlAdmin');
+  const title= document.getElementById('cardTitle');
+  const sub  = document.getElementById('cardSub');
+  const btn  = document.getElementById('submitBtn');
+  const demoE= document.getElementById('demoEmail');
+  const demoP= document.getElementById('demoPass');
+
+  card.classList.toggle('admin-mode', isAdmin);
+  tabU.className = 'role-tab' + (!isAdmin ? ' active-user' : '');
+  tabA.className = 'role-tab' + (isAdmin ? ' active-admin' : '');
+  tlU.className  = 'tl' + (!isAdmin ? ' act-u' : '');
+  tlA.className  = 'tl' + (isAdmin ? ' act-a' : '');
+
+  if (isAdmin) {
+    title.textContent = 'Admin Control Panel';
+    title.className = 'card-title admin-title';
+    sub.textContent = 'NexBank admin portal mein secure login karein';
+    btn.className = 'btn-submit admin-btn';
+    btn.querySelector('.btn-text').textContent = 'Sign In to Admin Panel';
+    demoE.textContent = 'admin@nexbank.com';
+    demoP.textContent = 'Admin@123';
+  } else {
+    title.textContent = 'Welcome Back, User';
+    title.className = 'card-title user-title';
+    sub.textContent = 'NexBank personal banking portal mein login karein';
+    btn.className = 'btn-submit user-btn';
+    btn.querySelector('.btn-text').textContent = 'Sign In to NexBank';
+    demoE.textContent = 'user@nexbank.com';
+    demoP.textContent = 'User@123';
+  }
+  hideError();
+}
+
+// ══ FILL DEMO CREDS ══
+function fillDemo(field) {
+  const isAdmin = currentRole === 'admin';
+  if (field === 'email') {
+    document.getElementById('emailInput').value = isAdmin ? 'admin@nexbank.com' : 'user@nexbank.com';
+  } else {
+    document.getElementById('passInput').value = isAdmin ? 'Admin@123' : 'User@123';
+  }
+}
+
+// ══ PASSWORD TOGGLE ══
+function togglePass() {
+  const inp = document.getElementById('passInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function hideError() {
+  document.getElementById('errorBox').classList.remove('show');
+}
+
+function showError(msg) {
+  document.getElementById('errorMsg').textContent = msg;
+  document.getElementById('errorBox').classList.add('show');
+  const btn = document.getElementById('submitBtn');
+  btn.classList.remove('loading');
+  btn.disabled = false;
+}
+
+// ══ LOGIN HANDLER ══
+function handleLogin(e) {
+  e.preventDefault();
+  hideError();
+
+  const email = document.getElementById('emailInput').value.trim().toLowerCase();
+  const pass  = document.getElementById('passInput').value;
+  const btn   = document.getElementById('submitBtn');
+
+  if (!email) { showError('Email address daalna zaroori hai.'); return; }
+  if (!pass)  { showError('Password daalna zaroori hai.'); return; }
+  if (!email.includes('@')) { showError('Valid email format daalna zaroori hai.'); return; }
+
+  // Show loading
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  // Simulate API call delay
+  setTimeout(() => {
+    const user = USERS[email];
+
+    // Validate credentials
+    if (!user) { showError('Yeh email registered nahi hai. Please check karein.'); return; }
+    if (user.password !== pass) { showError('Password galat hai. Please dobara try karein.'); return; }
+
+    // Role mismatch check
+    const expectedRole = currentRole === 'admin' ? 'Admin' : 'User';
+    if (user.role !== expectedRole) {
+      if (user.role === 'Admin') {
+        showError('Yeh Admin account hai. "Admin" tab se login karein.');
+      } else {
+        showError('Yeh User account hai. "User" tab se login karein.');
+      }
+      return;
+    }
+
+    btn.classList.remove('loading');
+    btn.disabled = false;
+
+    // SUCCESS — show success screen
+    showSuccess(user, email);
+  }, 1200);
+}
+
+// ══ SUCCESS SCREEN ══
+function showSuccess(user, email) {
+  const isAdmin = user.role === 'Admin';
+  const card = document.getElementById('loginCard');
+  const succ = document.getElementById('successScreen');
+
+  card.style.display = 'none';
+  succ.className = 'success-screen show ' + (isAdmin ? 'admin-success' : 'user-success');
+
+  document.getElementById('successIcon').className = 'success-icon ' + (isAdmin ? 'admin-ic' : 'user-ic');
+  document.getElementById('successIcon').textContent = isAdmin ? '🛡️' : '✅';
+  document.getElementById('successTitle').textContent = isAdmin ? 'Admin Login Successful!' : 'Login Successful!';
+  document.getElementById('successSub').textContent = `${user.name} — Aapka role verify ho gaya hai`;
+
+  const badge = document.getElementById('roleBadge');
+  badge.className = 'role-badge ' + (isAdmin ? 'admin-badge' : 'user-badge');
+  document.getElementById('roleIcon').textContent = isAdmin ? '🛡️' : '👤';
+  document.getElementById('roleLabel').textContent = isAdmin ? 'Admin Panel' : 'User Portal';
+
+  document.getElementById('riName').textContent = user.name;
+  document.getElementById('riRole').textContent = user.role;
+  document.getElementById('riRole').style.color = isAdmin ? 'var(--a-accent)' : 'var(--gold)';
+  document.getElementById('riRedirect').textContent = isAdmin ? '/admin/dashboard' : '/user/dashboard';
+
+  // Mock JWT token
+  const mockJWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
+    btoa(JSON.stringify({sub: user.name, role: user.role, exp: Date.now()+3600000})).replace(/=/g,'') +
+    '.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+  document.getElementById('riToken').textContent = mockJWT.substring(0,40) + '...';
+
+  // Enter button
+  const enterBtn = document.getElementById('enterBtn');
+  enterBtn.className = 'btn-enter ' + (isAdmin ? 'admin-enter' : 'user-enter');
+  enterBtn.textContent = isAdmin ? 'Enter Admin Panel →' : 'Enter Dashboard →';
+
+  // Progress bar
+  const fill = document.getElementById('progFill');
+  fill.className = 'prog-fill ' + (isAdmin ? 'admin-fill' : 'user-fill');
+  document.getElementById('progLabel').textContent = isAdmin
+    ? 'Redirecting to Admin Panel...'
+    : 'Redirecting to User Dashboard...';
+
+  // Store in session
+  sessionStorage.setItem('nexbank_user', JSON.stringify({ ...user, email, profileImage: getStoredProfilePhoto(email) }));
+
+  // Auto-redirect countdown (4 sec)
+  let pct = 0;
+  redirectTimer = setInterval(() => {
+    pct += 2.5;
+    fill.style.width = pct + '%';
+    document.getElementById('progPct').textContent = Math.round(pct) + '%';
+    if (pct >= 100) {
+      clearInterval(redirectTimer);
+      enterDashboard();
+    }
+  }, 100);
+}
+
+// ══ ENTER DASHBOARD ══
+function enterDashboard() {
+  if (redirectTimer) clearInterval(redirectTimer);
+  const userData = JSON.parse(sessionStorage.getItem('nexbank_user') || '{}');
+  const isAdmin = userData.role === 'Admin';
+
+  // Redirect to Angular app based on user role
+  if (isAdmin) {
+    window.location.href = '/admin';
+  } else {
+    window.location.href = '/user/dashboard';
+  }
+}
+
+// ══ GO BACK ══
+function goBack() {
+  if (redirectTimer) clearInterval(redirectTimer);
+  document.getElementById('loginCard').style.display = 'block';
+  document.getElementById('successScreen').className = 'success-screen';
+  document.getElementById('emailInput').value = '';
+  document.getElementById('passInput').value = '';
+  document.getElementById('progFill').style.width = '0%';
+}
+
+// ══ LOGOUT ══
+function logout() {
+  closeProfilePanel();
+  sessionStorage.removeItem('nexbank_user');
+  document.getElementById('userDash').classList.remove('show');
+  document.getElementById('adminDash').classList.remove('show');
+  document.getElementById('loginCard').style.display = 'block';
+  document.getElementById('successScreen').className = 'success-screen';
+  document.getElementById('loginScreen').style.display = 'flex';
+  switchTab('user');
+}
+
+// ══ PROFILE POPUP ══
+function openProfilePanel(roleHint) {
+  const overlay = document.getElementById('profileOverlay');
+  const userData = JSON.parse(sessionStorage.getItem('nexbank_user') || '{}');
+  const role = (roleHint || userData.role || 'User').toString();
+  const isAdmin = role.toLowerCase() === 'admin';
+
+  const name = userData.name || (isAdmin ? 'Super Admin' : 'Raj Kumar');
+  const email = userData.email || (isAdmin ? 'admin@nexbank.com' : 'user@nexbank.com');
+  const initials = userData.initials || (isAdmin ? 'SA' : 'RK');
+  const profileImage = userData.profileImage || getStoredProfilePhoto(email);
+
+  document.getElementById('profileTitle').textContent = isAdmin ? 'Admin Profile' : 'User Profile';
+  renderAvatarNode(
+    document.getElementById('profileAvatar'),
+    initials,
+    isAdmin ? 'linear-gradient(135deg,var(--a-accent),#0C447C)' : 'linear-gradient(135deg,var(--gold),#8B5E2A)',
+    profileImage
+  );
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = email;
+
+  const roleBadge = document.getElementById('profileRole');
+  roleBadge.className = 'profile-role ' + (isAdmin ? 'admin' : 'user');
+  roleBadge.textContent = isAdmin ? 'Admin' : 'User';
+
+  document.getElementById('profileRoleValue').textContent = isAdmin ? 'Admin' : 'User';
+  document.getElementById('profileStatus').textContent = 'Active';
+  document.getElementById('profilePortal').textContent = isAdmin ? 'Admin Dashboard' : 'User Dashboard';
+  document.getElementById('profileLastLogin').textContent = 'Today · 2h ago';
+  document.getElementById('profileRemoveBtn').disabled = !profileImage;
+
+  overlay.classList.add('show');
+}
+
+function closeProfilePanel() {
+  document.getElementById('profileOverlay').classList.remove('show');
+}
+
+function handleProfileOverlay(event) {
+  if (event.target.id === 'profileOverlay') closeProfilePanel();
+}
+
+function logoutFromProfile() {
+  closeProfilePanel();
+  logout();
+}
+
+function handleProfilePhotoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    event.target.value = '';
+    return;
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    alert('Image size 3MB se kam rakhein.');
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const userData = JSON.parse(sessionStorage.getItem('nexbank_user') || '{}');
+    const imageData = String(reader.result || '');
+    userData.profileImage = imageData;
+    sessionStorage.setItem('nexbank_user', JSON.stringify(userData));
+    if (userData.email) setStoredProfilePhoto(userData.email, imageData);
+    syncDashboardAvatars(userData);
+    openProfilePanel(userData.role || 'User');
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function removeProfilePhoto() {
+  const userData = JSON.parse(sessionStorage.getItem('nexbank_user') || '{}');
+  userData.profileImage = '';
+  sessionStorage.setItem('nexbank_user', JSON.stringify(userData));
+  if (userData.email) clearStoredProfilePhoto(userData.email);
+  syncDashboardAvatars(userData);
+  openProfilePanel(userData.role || 'User');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeProfilePanel();
+});
+
+// ══ NAV DROPDOWNS ══
+function uTog(li) {
+  const was = li.classList.contains('open');
+  document.querySelectorAll('#uNav>li.open').forEach(e=>e.classList.remove('open'));
+  if (!was) li.classList.add('open');
+}
+function aTog(li) {
+  const was = li.classList.contains('open');
+  document.querySelectorAll('#aNav>li.open').forEach(e=>e.classList.remove('open'));
+  if (!was) li.classList.add('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#uNav')) document.querySelectorAll('#uNav>li.open').forEach(x=>x.classList.remove('open'));
+  if (!e.target.closest('#aNav')) document.querySelectorAll('#aNav>li.open').forEach(x=>x.classList.remove('open'));
+});
+
+// ══ CHARTS ══
+function initUserCharts() {
+  const ctx = document.getElementById('uChart');
+  if (!ctx || ctx._chart) return;
+  const c = ctx.getContext('2d');
+  ctx._chart = new Chart(c, {
+    type:'line',
+    data:{labels:['Oct','Nov','Dec','Jan','Feb','Mar'],datasets:[
+      {label:'Spend',data:[42000,38000,55000,48000,39500,38240],borderColor:'#C9A84C',borderWidth:2,tension:.4,fill:true,backgroundColor:ctx2=>{const g=ctx2.chart.ctx.createLinearGradient(0,0,0,140);g.addColorStop(0,'rgba(201,168,76,.2)');g.addColorStop(1,'rgba(201,168,76,0)');return g;},pointBackgroundColor:'#C9A84C',pointBorderColor:'#0D1224',pointBorderWidth:2,pointRadius:4,pointHoverRadius:6},
+      {label:'Income',data:[90000,95000,100000,100000,105000,120000],borderColor:'#2ECC9E',borderWidth:2,tension:.4,fill:false,pointBackgroundColor:'#2ECC9E',pointBorderColor:'#0D1224',pointBorderWidth:2,pointRadius:4,pointHoverRadius:6}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1A2444',borderColor:'rgba(201,168,76,.2)',borderWidth:1,titleColor:'#C9A84C',bodyColor:'#F0EDE5',padding:10,callbacks:{label:c=>'₹'+c.raw.toLocaleString('en-IN')}}},scales:{x:{grid:{color:'rgba(240,237,229,.04)'},ticks:{color:'#5a6080',font:{size:11}}},y:{grid:{color:'rgba(240,237,229,.04)'},ticks:{color:'#5a6080',font:{size:11},callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}}}
+  });
+  const d = document.getElementById('uDonut');
+  if (!d || d._chart) return;
+  d._chart = new Chart(d.getContext('2d'),{type:'doughnut',data:{datasets:[{data:[28,18,35,12,7],backgroundColor:['#4A8EF5','#C9A84C','#9B72CF','#E05555','#2ECC9E'],borderWidth:0,hoverOffset:4}]},options:{cutout:'72%',responsive:false,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
+function initAdminCharts() { /* admin uses table/bar style, no chart init needed */ }
+</script>
+</body>
+</html>

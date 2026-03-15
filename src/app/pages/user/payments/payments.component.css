@@ -1,0 +1,39 @@
+.pay-page  { padding: 20px 28px; }
+.pay-head  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.pay-title { font-family: 'DM Serif Display', serif; font-size: 20px; }
+.pay-sub   { font-size: 11.5px; color: var(--faint); margin-top: 3px; }
+
+.pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* Bills */
+.bill-list  { display: flex; flex-direction: column; gap: 4px; }
+.bill-row   { display: flex; align-items: center; gap: 14px; padding: 12px 8px; border-radius: 10px; transition: background .15s; }
+.bill-row:hover { background: var(--bsub); }
+.bill-icon  { font-size: 22px; width: 34px; text-align: center; }
+.bill-info  { flex: 1; }
+.bill-name  { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+.bill-prov  { font-size: 11px; color: var(--faint); margin-top: 2px; }
+.bill-amt   { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; min-width: 80px; text-align: right; }
+.bill-btn   {
+  background: var(--gold); border: none; color: var(--navy);
+  padding: 7px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: opacity .18s; white-space: nowrap;
+}
+.bill-btn:hover { opacity: .85; }
+.bill-btn.paid  { background: var(--bsub); color: var(--green); cursor: default; }
+.bill-btn:disabled { cursor: default; }
+
+/* Quick Recharge form */
+.form-grid { display: flex; flex-direction: column; gap: 9px; }
+.fi    { display: flex; flex-direction: column; gap: 4px; }
+.fl    { font-size: 11px; color: var(--faint); }
+.finp  { background: var(--n4); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text); font-family: inherit; font-size: 13px; outline: none; }
+.finp:focus { border-color: rgba(201,168,76,.4); }
+
+/* Autopay */
+.ap-list    { display: flex; flex-direction: column; }
+.ap-row     { display: flex; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--bsub); }
+.ap-row:last-child { border: 0; }
+.ap-name    { flex: 1; font-size: 13px; font-weight: 500; }
+.ap-amt     { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--gold); }
+.ap-next    { font-size: 11px; color: var(--faint); margin-left: 14px; }

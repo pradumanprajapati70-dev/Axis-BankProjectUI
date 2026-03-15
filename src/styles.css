@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --gold:#C9A84C; --gold-l:#E8C97A; --gold-d:rgba(201,168,76,.13);
+  --navy:#0A0E1A; --n2:#0D1224; --n3:#141D35; --n4:#1A2444; --n5:#1F2A50;
+  --text:#F0EDE5; --muted:rgba(240,237,229,.55); --faint:rgba(240,237,229,.28);
+  --border:rgba(201,168,76,.18); --bsub:rgba(240,237,229,.07);
+  --green:#2ECC9E; --red:#E05555; --blue:#4A8EF5; --orange:#F08030; --purple:#9B72CF;
+  --a-accent:#4A8EF5; --a-dim:rgba(74,142,245,.13);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--navy); color: var(--text); }
+
+/* ── Shared chip classes ── */
+.chip { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:10.5px; font-weight:500; }
+.chip.gold  { background:var(--gold-d); color:var(--gold); }
+.chip.green { background:rgba(46,204,158,.12); color:var(--green); }
+.chip.red   { background:rgba(224,85,85,.12); color:var(--red); }
+.chip.blue  { background:var(--a-dim); color:var(--blue); }
+.chip.purple{ background:rgba(155,114,207,.12); color:var(--purple); }
+.chip.orange{ background:rgba(240,128,48,.12); color:var(--orange); }
+
+/* ── Shared panel ── */
+.panel { background:var(--n3); border:1px solid var(--border); border-radius:14px; padding:18px; }
+.ph { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.pt { font-size:13px; font-weight:600; }
+.pa { font-size:11.5px; color:var(--faint); cursor:pointer; }
+.pa:hover { color:var(--gold); }
+
+/* ── Shared button ── */
+.btn-gold { width:100%; padding:10px; border:none; border-radius:9px; background:var(--gold); color:var(--navy); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:opacity .18s; }
+.btn-gold:hover { opacity:.88; }
+.btn-blue { width:100%; padding:10px; border:none; border-radius:9px; background:var(--blue); color:#fff; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:opacity .18s; }
+.btn-blue:hover { opacity:.88; }

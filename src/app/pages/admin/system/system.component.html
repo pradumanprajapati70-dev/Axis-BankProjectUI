@@ -1,0 +1,74 @@
+<div class="sys-page">
+  <div class="sys-head">
+    <div>
+      <div class="sys-title">System Administration</div>
+      <div class="sys-sub">Infrastructure health, bank settings, security, and error logs</div>
+    </div>
+    <span class="achip green">{{ onlineCount }}/{{ services.length }} Services Online</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-row">
+    <button class="tab-btn" [class.on]="tab==='health'"   (click)="tab='health'">System Health</button>
+    <button class="tab-btn" [class.on]="tab==='settings'" (click)="tab='settings'">Bank Settings</button>
+    <button class="tab-btn" [class.on]="tab==='security'" (click)="tab='security'">Security Policies</button>
+    <button class="tab-btn" [class.on]="tab==='logs'"     (click)="tab='logs'">Error Logs</button>
+  </div>
+
+  <!-- System Health -->
+  <div *ngIf="tab==='health'">
+    <div class="svc-grid">
+      <div class="svc-card" *ngFor="let s of services">
+        <div class="svc-top">
+          <div class="svc-dot" [class.online]="s.health==='Online'" [class.degraded]="s.health==='Degraded'" [class.offline]="s.health==='Offline'"></div>
+          <div class="svc-name">{{ s.name }}</div>
+        </div>
+        <div class="svc-stats">
+          <div><div class="ss-lbl">Latency</div><div class="ss-val mono">{{ s.latency }}</div></div>
+          <div><div class="ss-lbl">Uptime</div><div class="ss-val green-txt">{{ s.uptime }}</div></div>
+        </div>
+        <span class="achip" [ngClass]="{'green':s.health==='Online','orange':s.health==='Degraded','red':s.health==='Offline'}">{{ s.health }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bank Settings -->
+  <div *ngIf="tab==='settings'" class="panel settings-form">
+    <div class="ph"><div class="pt">Bank Configuration</div><span class="achip green" *ngIf="saved">✓ Saved!</span></div>
+    <div class="set-grid">
+      <div class="fi"><label class="fl">Savings Account Rate (%)</label><input class="finp" [(ngModel)]="settings.savingsRate"></div>
+      <div class="fi"><label class="fl">Fixed Deposit Rate (%)</label><input class="finp" [(ngModel)]="settings.fdRate"></div>
+      <div class="fi"><label class="fl">IMPS Daily Limit (₹)</label><input class="finp" [(ngModel)]="settings.impsLimit"></div>
+      <div class="fi"><label class="fl">NEFT Daily Limit (₹)</label><input class="finp" [(ngModel)]="settings.neftLimit"></div>
+      <div class="fi"><label class="fl">Session Timeout (minutes)</label><input class="finp" [(ngModel)]="settings.sessionTimeout"></div>
+    </div>
+    <button class="btn-blue" style="margin-top:16px;width:auto;padding:10px 24px" (click)="saveSettings()">Save Settings</button>
+  </div>
+
+  <!-- Security Policies -->
+  <div *ngIf="tab==='security'" class="panel">
+    <div class="ph"><div class="pt">Security Configuration</div></div>
+    <div class="sec-list">
+      <div class="sec-row"><div><div class="sr-name">Two-Factor Authentication</div><div class="sr-desc">Required for all transactions &gt; ₹10,000</div></div><div class="tog on"></div></div>
+      <div class="sec-row"><div><div class="sr-name">Login Attempt Limit</div><div class="sr-desc">Lock after 5 failed attempts</div></div><div class="tog on"></div></div>
+      <div class="sec-row"><div><div class="sr-name">Device Binding</div><div class="sr-desc">Allow max 3 registered devices</div></div><div class="tog on"></div></div>
+      <div class="sec-row"><div><div class="sr-name">IP Whitelist for Admin</div><div class="sr-desc">Restrict admin access to whitelisted IPs</div></div><div class="tog"></div></div>
+      <div class="sec-row"><div><div class="sr-name">Automatic Session Expire</div><div class="sr-desc">Auto-logout on inactivity</div></div><div class="tog on"></div></div>
+    </div>
+  </div>
+
+  <!-- Error Logs -->
+  <div *ngIf="tab==='logs'" class="panel">
+    <div class="ph"><div class="pt">Application Error Logs</div><button class="abtn">Clear Logs</button></div>
+    <div class="err-list">
+      <div class="err-row" *ngFor="let e of errorLogs">
+        <div class="err-level" [ngClass]="{'crit':e.level==='Critical','err':e.level==='Error','warn':e.level==='Warning'}">{{ e.level }}</div>
+        <div class="err-body">
+          <div class="err-msg">{{ e.message }}</div>
+          <div class="err-id mono faint">{{ e.id }}</div>
+        </div>
+        <div class="err-time faint mono">{{ e.time }}</div>
+      </div>
+    </div>
+  </div>
+</div>

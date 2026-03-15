@@ -1,0 +1,72 @@
+.ra-page  { padding: 20px 28px; min-height: 100vh; background: #07111E; color: #E8F4FF; }
+.ra-head  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.ra-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: #E8F4FF; }
+.ra-sub   { font-size: 11.5px; color: rgba(232,244,255,.4); margin-top: 3px; }
+
+/* Tab row */
+.tab-row { display: flex; gap: 8px; margin-bottom: 20px; }
+.tab-btn {
+  background: rgba(74,142,245,.07); border: 1px solid rgba(74,142,245,.12);
+  color: rgba(232,244,255,.4); padding: 8px 16px; border-radius: 9px;
+  font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all .18s; font-family: inherit;
+}
+.tab-btn.on { background: rgba(74,142,245,.15); border-color: rgba(74,142,245,.35); color: #4A8EF5; }
+
+/* Export button */
+.export-btn {
+  background: rgba(74,142,245,.12); border: 1px solid rgba(74,142,245,.3);
+  color: #4A8EF5; padding: 8px 16px; border-radius: 9px; font-size: 12.5px;
+  font-weight: 500; cursor: pointer; font-family: inherit;
+}
+
+/* Table */
+.tbl-wrap { background: #0D2035; border: 1px solid rgba(74,142,245,.1); border-radius: 14px; overflow: hidden; }
+.a-tbl   { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.a-tbl th {
+  padding: 12px 14px; text-align: left; font-size: 10.5px;
+  color: rgba(232,244,255,.35); font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  border-bottom: 1px solid rgba(74,142,245,.08); background: rgba(74,142,245,.04);
+}
+.a-tbl td { padding: 12px 14px; border-bottom: 1px solid rgba(74,142,245,.06); vertical-align: middle; }
+.a-tbl tr:last-child td { border-bottom: none; }
+.a-tbl tr:hover td { background: rgba(74,142,245,.04); }
+.mono  { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+.bold  { font-weight: 600; color: #E8F4FF; }
+.faint { color: rgba(232,244,255,.4); font-size: 11.5px; }
+
+/* Chips */
+.achip {
+  display: inline-flex; align-items: center; padding: 3px 8px;
+  border-radius: 20px; font-size: 10px; font-weight: 700;
+}
+.achip.green   { background: rgba(46,204,158,.12); color: #2ECC9E; border: 1px solid rgba(46,204,158,.2); }
+.achip.orange  { background: rgba(240,128,48,.12); color: #F08030; border: 1px solid rgba(240,128,48,.2); }
+.achip.red     { background: rgba(224,85,85,.12);  color: #E05555; border: 1px solid rgba(224,85,85,.2); }
+.achip.blue    { background: rgba(74,142,245,.12); color: #4A8EF5; border: 1px solid rgba(74,142,245,.2); }
+.achip.success { background: rgba(46,204,158,.12); color: #2ECC9E; border: 1px solid rgba(46,204,158,.2); }
+.achip.warn    { background: rgba(240,128,48,.12); color: #F08030; border: 1px solid rgba(240,128,48,.2); }
+.achip.crit    { background: rgba(224,85,85,.12);  color: #E05555; border: 1px solid rgba(224,85,85,.2); }
+.achip.info    { background: rgba(74,142,245,.12); color: #4A8EF5; border: 1px solid rgba(74,142,245,.2); }
+
+/* AML alert cards */
+.aml-list   { display: flex; flex-direction: column; gap: 12px; }
+.aml-card   { background: #0D2035; border: 1px solid rgba(74,142,245,.1); border-radius: 14px; padding: 16px 18px; }
+.aml-top    { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.aml-id     { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: rgba(232,244,255,.5); }
+.aml-user   { font-size: 13px; font-weight: 600; color: #E8F4FF; }
+.aml-reason { font-size: 12px; color: rgba(232,244,255,.6); margin-bottom: 10px; }
+.aml-footer { display: flex; align-items: center; gap: 10px; }
+.aml-amount { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600; color: #E8F4FF; }
+.aml-date   { font-size: 11px; color: rgba(232,244,255,.4); }
+.risk-badge { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.risk-badge.high   { background: rgba(224,85,85,.15);  color: #E05555; }
+.risk-badge.medium { background: rgba(240,128,48,.15); color: #F08030; }
+.risk-badge.low    { background: rgba(46,204,158,.15); color: #2ECC9E; }
+
+/* RBI actions */
+.ra-btn {
+  background: rgba(74,142,245,.08); border: 1px solid rgba(74,142,245,.15);
+  color: rgba(232,244,255,.5); padding: 5px 14px; border-radius: 7px;
+  font-size: 11px; cursor: pointer; font-family: inherit; transition: all .18s;
+}
+.ra-btn.filed { border-color: rgba(46,204,158,.3); color: #2ECC9E; background: rgba(46,204,158,.08); }

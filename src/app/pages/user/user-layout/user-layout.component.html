@@ -1,0 +1,162 @@
+<div class="u-shell" (click)="close()">
+
+  <!-- ══ TOP NAV ══ -->
+  <nav class="u-topbar" (click)="$event.stopPropagation()">
+    <div class="u-brand-wrap">
+      <div class="brand-logo">N</div>
+      <div>
+        <div class="brand-name">NexBank</div>
+        <div class="brand-tag">Personal Banking</div>
+      </div>
+    </div>
+
+    <ul class="u-nav">
+      <!-- Dashboard -->
+      <li routerLinkActive="active">
+        <a class="u-nav-link" routerLink="dashboard">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M2 4a2 2 0 012-2h3a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2V4zm9 8a2 2 0 012-2h3a2 2 0 012 2v4a2 2 0 01-2 2h-3a2 2 0 01-2-2v-4zM2 14a2 2 0 012-2h3a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2zm9-10a2 2 0 012-2h3a2 2 0 012 2v6a2 2 0 01-2 2h-3a2 2 0 01-2-2V4z"/></svg>
+          Dashboard
+        </a>
+      </li>
+
+      <!-- Accounts -->
+      <li [class.open]="ddOpen==='accounts'">
+        <div class="u-nav-link" (click)="toggle('accounts')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/><path fill-rule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clip-rule="evenodd"/></svg>
+          Accounts <span class="nb">3</span>
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="u-dd" *ngIf="ddOpen==='accounts'">
+          <div class="dds">My Accounts</div>
+          <a class="ddr" routerLink="accounts" (click)="close()"><div class="ddi">🏦</div><div><div class="ddn">Savings Account</div><div class="ddd">HDFC •••• 4821 · ₹8,24,350</div></div><span class="chip gold">Primary</span></a>
+          <a class="ddr" routerLink="accounts" (click)="close()"><div class="ddi">💳</div><div><div class="ddn">Current Account</div><div class="ddd">SBI •••• 2230</div></div></a>
+          <a class="ddr" routerLink="accounts" (click)="close()"><div class="ddi">📊</div><div><div class="ddn">Fixed Deposit</div><div class="ddd">₹2,00,000 @ 7.2%</div></div></a>
+          <div class="dd-div"></div>
+          <a class="ddr" routerLink="accounts" (click)="close()"><div class="ddi">➕</div><div><div class="ddn">Open New Account</div><div class="ddd">Savings / Current / FD</div></div></a>
+          <a class="ddr" routerLink="accounts" (click)="close()"><div class="ddi">📄</div><div><div class="ddn">Download Statement</div><div class="ddd">PDF · Excel · CSV</div></div></a>
+        </div>
+      </li>
+
+      <!-- Transfers -->
+      <li [class.open]="ddOpen==='transfers'">
+        <div class="u-nav-link" (click)="toggle('transfers')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z"/></svg>
+          Transfers
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="u-dd wide" *ngIf="ddOpen==='transfers'">
+          <div class="dd-cols">
+            <div>
+              <div class="dds">Fund Transfer</div>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">⚡</div><div><div class="ddn">IMPS</div><div class="ddd">Instant · 24×7</div></div></a>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">🏛️</div><div><div class="ddn">NEFT</div><div class="ddd">Same day</div></div></a>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">🚀</div><div><div class="ddn">RTGS</div><div class="ddd">High value · ₹2L+</div></div></a>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">📱</div><div><div class="ddn">UPI</div><div class="ddd">Scan QR / ID</div></div></a>
+            </div>
+            <div>
+              <div class="dds">Manage</div>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">👥</div><div><div class="ddn">Beneficiaries</div><div class="ddd">Saved payees</div></div></a>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">🔁</div><div><div class="ddn">Recurring</div><div class="ddd">Auto-schedule</div></div></a>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">🌐</div><div><div class="ddn">International</div><div class="ddd">SWIFT / Forex</div></div></a>
+              <a class="ddr" routerLink="transfers" (click)="close()"><div class="ddi">📜</div><div><div class="ddn">Transfer History</div><div class="ddd">Receipts & logs</div></div></a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- Payments -->
+      <li [class.open]="ddOpen==='payments'">
+        <div class="u-nav-link" (click)="toggle('payments')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"/></svg>
+          Payments <span class="nb">2</span>
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="u-dd" *ngIf="ddOpen==='payments'">
+          <div class="dds">Pay Bills</div>
+          <a class="ddr" routerLink="payments" (click)="close()"><div class="ddi">💡</div><div><div class="ddn">Electricity</div><div class="ddd">BESCOM · Due Mar 20</div></div><span class="chip red">Due</span></a>
+          <a class="ddr" routerLink="payments" (click)="close()"><div class="ddi">📶</div><div><div class="ddn">Mobile / DTH</div><div class="ddd">Recharge & postpaid</div></div></a>
+          <a class="ddr" routerLink="payments" (click)="close()"><div class="ddi">🚰</div><div><div class="ddn">Water / Gas</div><div class="ddd">Utility payments</div></div></a>
+          <a class="ddr" routerLink="payments" (click)="close()"><div class="ddi">🏥</div><div><div class="ddn">Insurance</div><div class="ddd">LIC · Due Mar 22</div></div><span class="chip red">Due</span></a>
+          <div class="dd-div"></div>
+          <a class="ddr" routerLink="payments" (click)="close()"><div class="ddi">⚙️</div><div><div class="ddn">Autopay Setup</div><div class="ddd">Auto-debit recurring</div></div></a>
+        </div>
+      </li>
+
+      <!-- Loans & FD -->
+      <li [class.open]="ddOpen==='loans'">
+        <div class="u-nav-link" (click)="toggle('loans')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+          Loans & FD
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="u-dd" *ngIf="ddOpen==='loans'">
+          <div class="dds">Active Loans</div>
+          <a class="ddr" routerLink="loans-fd" (click)="close()"><div class="ddi">🏠</div><div><div class="ddn">Home Loan</div><div class="ddd">₹32.8L · 8.5% p.a.</div></div></a>
+          <a class="ddr" routerLink="loans-fd" (click)="close()"><div class="ddi">🚗</div><div><div class="ddn">Car Loan</div><div class="ddd">₹4.2L · 9.1% p.a.</div></div></a>
+          <div class="dd-div"></div>
+          <div class="dds">Invest / Apply</div>
+          <a class="ddr" routerLink="loans-fd" (click)="close()"><div class="ddi">📋</div><div><div class="ddn">Apply for Loan</div><div class="ddd">Home · Personal · Gold</div></div></a>
+          <a class="ddr" routerLink="loans-fd" (click)="close()"><div class="ddi">🔒</div><div><div class="ddn">Fixed Deposit</div><div class="ddd">Up to 7.5% p.a.</div></div></a>
+          <a class="ddr" routerLink="loans-fd" (click)="close()"><div class="ddi">🧮</div><div><div class="ddn">EMI Calculator</div><div class="ddd">Plan before you apply</div></div></a>
+        </div>
+      </li>
+
+      <!-- Analytics -->
+      <li [class.open]="ddOpen==='analytics'">
+        <div class="u-nav-link" (click)="toggle('analytics')">
+          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm3 7h2v3H6v-3zm3-4h2v7H9V8zm3 2h2v5h-2v-5z"/></svg>
+          Analytics
+          <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg>
+        </div>
+        <div class="u-dd" *ngIf="ddOpen==='analytics'">
+          <div class="dds">Insights</div>
+          <a class="ddr" routerLink="analytics" (click)="close()"><div class="ddi">📊</div><div><div class="ddn">Spend Analysis</div><div class="ddd">Category breakdown</div></div></a>
+          <a class="ddr" routerLink="analytics" (click)="close()"><div class="ddi">📈</div><div><div class="ddn">Income vs Expense</div><div class="ddd">Monthly trends</div></div></a>
+          <a class="ddr" routerLink="analytics" (click)="close()"><div class="ddi">🎯</div><div><div class="ddn">Budget Tracker</div><div class="ddd">Set category limits</div></div></a>
+          <div class="dd-div"></div>
+          <a class="ddr" routerLink="analytics" (click)="close()"><div class="ddi">📄</div><div><div class="ddn">Monthly Report</div><div class="ddd">Auto PDF summary</div></div></a>
+          <a class="ddr" routerLink="analytics" (click)="close()"><div class="ddi">🧾</div><div><div class="ddn">Annual Statement</div><div class="ddd">Tax-ready report</div></div></a>
+        </div>
+      </li>
+    </ul>
+
+    <div class="nb-right">
+      <div class="avt" (click)="openProfile()">{{ profileInitials }}</div>
+    </div>
+  </nav>
+
+  <!-- ══ PAGE CONTENT ══ -->
+  <router-outlet></router-outlet>
+
+  @if (isProfileOpen) {
+    <div class="profile-overlay" (click)="closeProfile()">
+      <div class="profile-card" (click)="$event.stopPropagation()">
+        <div class="profile-top">
+          <div class="profile-title">User Profile</div>
+          <button class="profile-close" type="button" (click)="closeProfile()">✕</button>
+        </div>
+        <div class="profile-body">
+          <div class="profile-head">
+            <div class="profile-avatar">{{ profileInitials }}</div>
+            <div>
+              <div class="profile-name">{{ profileName }}</div>
+              <div class="profile-email">{{ profileEmail }}</div>
+              <div class="profile-role user">{{ profileRole }}</div>
+            </div>
+          </div>
+          <div class="profile-grid">
+            <div class="profile-cell"><div class="profile-k">Role</div><div class="profile-v">{{ profileRole }}</div></div>
+            <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v">Active</div></div>
+            <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v">User Dashboard</div></div>
+            <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v">Today · 2h ago</div></div>
+          </div>
+          <div class="profile-actions">
+            <button class="profile-btn" type="button" (click)="closeProfile()">Close</button>
+            <button class="profile-btn logout" type="button" (click)="logoutFromProfile()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

@@ -1,0 +1,80 @@
+<div class="tr-page">
+  <div class="tr-head">
+    <div class="tr-title">Fund Transfer</div>
+    <div class="tr-sub">Send money instantly via IMPS, NEFT, RTGS or UPI</div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <div class="tab-btn" *ngFor="let t of tabs"
+         [class.on]="tab === t.id" (click)="setTab(t.id)">
+      <div class="tab-lbl">{{ t.label }}</div>
+      <div class="tab-desc">{{ t.desc }}</div>
+      <div class="tab-lim">{{ t.limit }}</div>
+    </div>
+  </div>
+
+  <div class="tr-grid">
+    <!-- Transfer Form -->
+    <div class="panel">
+      <div class="ph">
+        <div class="pt">{{ tab.toUpperCase() }} Transfer</div>
+        <span class="chip green" *ngIf="success">✓ Initiated!</span>
+      </div>
+
+      <div class="tr-form" *ngIf="tab !== 'upi'">
+        <div class="fi"><label class="fl">Recipient Account No.</label>
+          <input class="finp" placeholder="Enter account number" [(ngModel)]="form.accNo"></div>
+        <div class="fi"><label class="fl">IFSC Code</label>
+          <input class="finp" placeholder="e.g. HDFC0001234" [(ngModel)]="form.ifsc"></div>
+        <div class="fi"><label class="fl">Beneficiary Name</label>
+          <input class="finp" placeholder="Full name" [(ngModel)]="form.name"></div>
+        <div class="fi"><label class="fl">Amount (₹)</label>
+          <input class="finp" type="number" placeholder="0.00" [(ngModel)]="form.amount"></div>
+        <div class="fi"><label class="fl">Remark (optional)</label>
+          <input class="finp" placeholder="e.g. Rent payment" [(ngModel)]="form.remark"></div>
+        <button class="btn-gold" (click)="transfer()">Transfer Now →</button>
+      </div>
+
+      <div class="tr-form" *ngIf="tab === 'upi'">
+        <div class="fi"><label class="fl">UPI ID / Mobile No.</label>
+          <input class="finp" placeholder="name@upi or 9XXXXXXXXX" [(ngModel)]="form.upiId"></div>
+        <div class="fi"><label class="fl">Amount (₹)</label>
+          <input class="finp" type="number" placeholder="0.00" [(ngModel)]="form.amount"></div>
+        <div class="fi"><label class="fl">Remark (optional)</label>
+          <input class="finp" placeholder="Note" [(ngModel)]="form.remark"></div>
+        <button class="btn-gold" (click)="transfer()">Pay via UPI →</button>
+      </div>
+    </div>
+
+    <!-- Beneficiaries + History -->
+    <div class="side-col">
+      <div class="panel">
+        <div class="ph"><div class="pt">Saved Beneficiaries</div><div class="pa">+ Add</div></div>
+        <div class="bene-list">
+          <div class="bene" *ngFor="let b of beneficiaries">
+            <div class="bene-av" [style.background]="b.color + '22'" [style.color]="b.color">{{ b.initials }}</div>
+            <div>
+              <div class="bene-name">{{ b.name }}</div>
+              <div class="bene-bank">{{ b.bank }}</div>
+            </div>
+            <button class="sbtn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><div class="pt">Recent Transfers</div></div>
+        <div class="hist-list">
+          <div class="hist-row" *ngFor="let h of history">
+            <div>
+              <div class="hist-name">{{ h.name }}</div>
+              <div class="hist-meta">{{ h.date }} · {{ h.type }}</div>
+            </div>
+            <div class="hist-amt">−{{ h.amount }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

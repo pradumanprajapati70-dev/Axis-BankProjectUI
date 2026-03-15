@@ -1,0 +1,87 @@
+<div class="lfd-page">
+  <div class="lfd-head">
+    <div class="lfd-title">Loans & Fixed Deposits</div>
+    <div class="lfd-sub">Manage your loans, apply for new ones, and track your FDs</div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-row">
+    <button class="tab-btn" [class.on]="tab==='loans'"  (click)="tab='loans'">Active Loans</button>
+    <button class="tab-btn" [class.on]="tab==='fd'"     (click)="tab='fd'">Fixed Deposits</button>
+    <button class="tab-btn" [class.on]="tab==='apply'"  (click)="tab='apply'">Apply for Loan</button>
+    <button class="tab-btn" [class.on]="tab==='emi'"    (click)="tab='emi'">EMI Calculator</button>
+  </div>
+
+  <!-- Active Loans -->
+  <div *ngIf="tab==='loans'">
+    <div class="loan-card" *ngFor="let l of loans">
+      <div class="lc-top">
+        <div class="lc-icon">{{ l.icon }}</div>
+        <div>
+          <div class="lc-type">{{ l.type }}</div>
+          <div class="lc-lender">{{ l.lender }}</div>
+        </div>
+        <span class="chip red" style="margin-left:auto">Active</span>
+      </div>
+      <div class="lc-stats">
+        <div><div class="ls-lbl">Total Amount</div><div class="ls-val">{{ l.total }}</div></div>
+        <div><div class="ls-lbl">Outstanding</div><div class="ls-val green-txt">{{ l.outstanding }}</div></div>
+        <div><div class="ls-lbl">EMI / Month</div><div class="ls-val">{{ l.emi }}</div></div>
+        <div><div class="ls-lbl">Rate</div><div class="ls-val">{{ l.rate }}</div></div>
+      </div>
+      <div class="lc-bar-lbl"><span>Repaid {{ l.progress }}%</span><span>Next EMI: {{ l.next }}</span></div>
+      <div class="loan-bar"><div class="loan-fill" [style.width.%]="l.progress"></div></div>
+    </div>
+  </div>
+
+  <!-- Fixed Deposits -->
+  <div *ngIf="tab==='fd'">
+    <div class="fd-card" *ngFor="let f of fdList">
+      <div class="fd-top">
+        <div class="fd-icon">🔒</div>
+        <div>
+          <div class="fd-id">{{ f.id }}</div>
+          <div class="fd-bank">HDFC Bank</div>
+        </div>
+        <span class="chip green" style="margin-left:auto">Active</span>
+      </div>
+      <div class="fd-stats">
+        <div><div class="ls-lbl">Principal</div><div class="ls-val">{{ f.amount }}</div></div>
+        <div><div class="ls-lbl">Rate</div><div class="ls-val gold-txt">{{ f.rate }}</div></div>
+        <div><div class="ls-lbl">Maturity Date</div><div class="ls-val">{{ f.matures }}</div></div>
+        <div><div class="ls-lbl">Maturity Amount</div><div class="ls-val green-txt">{{ f.maturityAmt }}</div></div>
+      </div>
+    </div>
+    <button class="btn-gold" style="margin-top:16px">+ Open New FD</button>
+  </div>
+
+  <!-- Apply -->
+  <div *ngIf="tab==='apply'" class="apply-grid">
+    <div class="apply-type" *ngFor="let t of [['🏠','Home Loan','Up to ₹1Cr · 8.5%+ p.a.'],['🚗','Car Loan','Up to ₹20L · 9.1%+ p.a.'],['💼','Personal Loan','Up to ₹10L · 12%+ p.a.'],['🥇','Gold Loan','Up to ₹5L · 7.5%+ p.a.']]">
+      <div class="at-icon">{{ t[0] }}</div>
+      <div class="at-type">{{ t[1] }}</div>
+      <div class="at-rate">{{ t[2] }}</div>
+      <button class="btn-gold" style="margin-top:14px">Apply Now</button>
+    </div>
+  </div>
+
+  <!-- EMI Calculator -->
+  <div *ngIf="tab==='emi'" class="emi-wrap">
+    <div class="panel emi-panel">
+      <div class="ph"><div class="pt">EMI Calculator</div></div>
+      <div class="emi-form">
+        <div class="fi"><label class="fl">Loan Amount (₹)</label>
+          <input class="finp" type="number" placeholder="Enter amount" [(ngModel)]="emi.principal"></div>
+        <div class="fi"><label class="fl">Annual Interest Rate (%)</label>
+          <input class="finp" type="number" placeholder="e.g. 8.5" [(ngModel)]="emi.rate"></div>
+        <div class="fi"><label class="fl">Tenure (months)</label>
+          <input class="finp" type="number" placeholder="e.g. 240" [(ngModel)]="emi.tenure"></div>
+      </div>
+      <div class="emi-result" *ngIf="emiResult > 0">
+        <div class="er-row"><span>Monthly EMI</span><span class="er-val gold-txt">₹{{ emiResult | number }}</span></div>
+        <div class="er-row"><span>Total Payable</span><span class="er-val">₹{{ totalPayable | number }}</span></div>
+        <div class="er-row"><span>Total Interest</span><span class="er-val red-txt">₹{{ totalInterest | number }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
