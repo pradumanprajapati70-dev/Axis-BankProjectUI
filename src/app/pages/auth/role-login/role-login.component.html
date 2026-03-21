@@ -17,23 +17,35 @@
     <div class="card-wrap">
       @if (!showSuccess) {
       <div class="login-card" [class.admin-mode]="selectedRole === 'Admin'">
+        <div class="auth-mode-tabs">
+          <button type="button" class="mode-tab" [class.active]="authMode === 'login'" (click)="switchMode('login')">Login</button>
+          <button type="button" class="mode-tab" [class.active]="authMode === 'register'" (click)="switchMode('register')">Register</button>
+        </div>
+
         <div class="role-tabs">
           <div class="role-tab" [class.active-user]="selectedRole === 'User'" (click)="switchRole('User')">User</div>
           <div class="role-tab" [class.active-admin]="selectedRole === 'Admin'" (click)="switchRole('Admin')">Admin</div>
         </div>
 
         <div class="card-head">
-          <div class="card-title" [class.user-title]="selectedRole === 'User'" [class.admin-title]="selectedRole === 'Admin'">Welcome Back, {{ selectedRole }}</div>
-          <div class="card-sub">{{ selectedRole === 'Admin' ? 'NexBank admin portal mein secure login karein' : 'NexBank personal banking portal mein login karein' }}</div>
+          <div class="card-title" [class.user-title]="selectedRole === 'User'" [class.admin-title]="selectedRole === 'Admin'">
+            {{ authMode === 'login' ? 'Welcome Back, ' + selectedRole : 'Create ' + selectedRole + ' Access' }}
+          </div>
+          <div class="card-sub">
+            {{ authMode === 'login'
+              ? (selectedRole === 'Admin' ? 'NexBank admin portal mein secure login karein' : 'NexBank personal banking portal mein login karein')
+              : (selectedRole === 'Admin' ? 'Admin role ke liye naya account register karein' : 'User role ke liye naya account register karein') }}
+          </div>
         </div>
 
         <div class="demo-hint">
-          <div class="dh-ic">💡</div>
+          <div class="dh-ic">🔗</div>
           <div class="dh-text">
-            Demo credentials (click to fill):
+            API-based auth linked:
             <div class="dh-cred">
-              <div class="dh-row"><span class="dh-key">Email:</span><span class="dh-val" (click)="fillDemoField('email')">{{ selectedRole === 'Admin' ? 'admin@nexbank.com' : 'user@nexbank.com' }}</span></div>
-              <div class="dh-row"><span class="dh-key">Password:</span><span class="dh-val" (click)="fillDemoField('pass')">{{ selectedRole === 'Admin' ? 'Admin@123' : 'User@123' }}</span></div>
+              <div class="dh-row"><span class="dh-key">Base URL:</span><span class="dh-val">{{ apiBaseUrl }}</span></div>
+              <div class="dh-row"><span class="dh-key">Login:</span><span class="dh-val">{{ loginEndpoint }}</span></div>
+              <div class="dh-row"><span class="dh-key">Register:</span><span class="dh-val">{{ registerEndpoint }}</span></div>
             </div>
           </div>
         </div>
@@ -42,7 +54,7 @@
           <span>{{ errorMessage || 'Invalid credentials. Please try again.' }}</span>
         </div>
 
-        <form (ngSubmit)="login()">
+        <form (ngSubmit)="submitAuth()">
           <div class="form-group">
             <label class="form-label" for="emailInput">Email Address</label>
             <div class="form-input-wrap">
@@ -58,12 +70,18 @@
           </div>
 
           <button class="btn-submit" [class.user-btn]="selectedRole === 'User'" [class.admin-btn]="selectedRole === 'Admin'" [class.loading]="isLoading" [disabled]="isLoading" type="submit">
-            <span class="btn-text">{{ selectedRole === 'Admin' ? 'Sign In to Admin Panel' : 'Sign In to NexBank' }}</span>
+            <span class="btn-text">
+              {{ authMode === 'login'
+                ? (selectedRole === 'Admin' ? 'Sign In to Admin Panel' : 'Sign In to NexBank')
+                : (selectedRole === 'Admin' ? 'Register Admin Account' : 'Register User Account') }}
+            </span>
             <div class="spinner"></div>
           </button>
         </form>
 
-        <div class="forgot">Forgot password? Reset karein →</div>
+        <div class="forgot">
+          {{ authMode === 'login' ? 'Forgot password? Reset karein →' : 'Already account hai? Login tab se sign in karein.' }}
+        </div>
         <div class="divider"><div class="div-line"></div><div class="div-text">Secured by JWT + 256-bit AES</div><div class="div-line"></div></div>
       </div>
       } @else {
@@ -71,8 +89,14 @@
         <div class="success-icon" [class.user-ic]="successUser?.role === 'User'" [class.admin-ic]="successUser?.role === 'Admin'">
           {{ successUser?.role === 'Admin' ? '🛡️' : '✅' }}
         </div>
-        <div class="success-title">{{ successUser?.role === 'Admin' ? 'Admin Login Successful!' : 'Login Successful!' }}</div>
-        <div class="success-sub">{{ successUser?.name }} — Aapka role verify ho gaya hai</div>
+        <div class="success-title">
+          {{ authMode === 'login'
+            ? (successUser?.role === 'Admin' ? 'Admin Login Successful!' : 'Login Successful!')
+            : (successUser?.role === 'Admin' ? 'Admin Registration Successful!' : 'Registration Successful!') }}
+        </div>
+        <div class="success-sub">
+          {{ successUser?.name }} — {{ authMode === 'login' ? 'Aapka role verify ho gaya hai' : 'Account create ho gaya hai' }}
+        </div>
 
         <div class="role-badge" [class.user-badge]="successUser?.role === 'User'" [class.admin-badge]="successUser?.role === 'Admin'">
           <span>{{ successUser?.role === 'Admin' ? '🛡️' : '👤' }}</span>
@@ -83,7 +107,7 @@
           <div class="ri-row"><div class="ri-label">Logged in as</div><div class="ri-val gold">{{ successUser?.name }}</div></div>
           <div class="ri-row"><div class="ri-label">Role</div><div class="ri-val blue">{{ successUser?.role }}</div></div>
           <div class="ri-row"><div class="ri-label">Redirecting to</div><div class="ri-val green">{{ successUser?.role === 'Admin' ? '/admin' : '/user/dashboard' }}</div></div>
-          <div class="ri-row"><div class="ri-label">Token</div><div class="ri-token">{{ successToken.slice(0, 38) }}...</div></div>
+          <div class="ri-row"><div class="ri-label">Token</div><div class="ri-token">{{ successToken ? (successToken.slice(0, 38) + '...') : 'Token received' }}</div></div>
         </div>
 
         <div class="prog-wrap">

@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { AppConfigService } from '../../../services/app-config.service';
 import { AuthService, User } from '../../../services/auth.service';
 
 @Component({
@@ -12,9 +14,10 @@ import { AuthService, User } from '../../../services/auth.service';
   styleUrl: './role-login.component.css'
 })
 export class RoleLoginComponent implements OnInit, OnDestroy {
+  authMode: 'login' | 'register' = 'login';
   selectedRole: 'User' | 'Admin' = 'User';
-  email = '';
-  password = '';
+  email = 'user@nexbank.com';
+  password = 'User@123';
   showPassword = false;
   isLoading = false;
   errorMessage = '';
@@ -23,26 +26,19 @@ export class RoleLoginComponent implements OnInit, OnDestroy {
   successToken = '';
   successUser: User | null = null;
   private redirectTimer: ReturnType<typeof setInterval> | null = null;
-
-  private readonly demoUsers = {
-    'user@nexbank.com': {
-      password: 'User@123',
-      name: 'Raj Kumar',
-      role: 'User' as const,
-      initials: 'RK'
-    },
-    'admin@nexbank.com': {
-      password: 'Admin@123',
-      name: 'System Admin',
-      role: 'Admin' as const,
-      initials: 'SA'
-    }
-  };
+  readonly apiBaseUrl: string;
+  readonly loginEndpoint: string;
+  readonly registerEndpoint: string;
 
   constructor(
     private authService: AuthService,
-    private router: Router
-  ) {}
+    private router: Router,
+    appConfigService: AppConfigService
+  ) {
+    this.apiBaseUrl = appConfigService.apiBaseUrl;
+    this.loginEndpoint = appConfigService.endpoints.login;
+    this.registerEndpoint = appConfigService.endpoints.register;
+  }
 
   ngOnInit(): void {
     const role = this.authService.getUserRole();
@@ -64,29 +60,21 @@ export class RoleLoginComponent implements OnInit, OnDestroy {
     this.isLoading = false;
   }
 
-  fillDemo(): void {
-    if (this.selectedRole === 'Admin') {
-      this.email = 'admin@nexbank.com';
-      this.password = 'Admin@123';
-      return;
-    }
-    this.email = 'user@nexbank.com';
-    this.password = 'User@123';
-  }
-
-  fillDemoField(field: 'email' | 'pass'): void {
-    if (field === 'email') {
-      this.email = this.selectedRole === 'Admin' ? 'admin@nexbank.com' : 'user@nexbank.com';
-      return;
-    }
-    this.password = this.selectedRole === 'Admin' ? 'Admin@123' : 'User@123';
+  switchMode(mode: 'login' | 'register'): void {
+    this.authMode = mode;
+    this.errorMessage = '';
+    this.showSuccess = false;
+    this.successUser = null;
+    this.successToken = '';
+    this.redirectProgress = 0;
+    this.clearRedirectTimer();
   }
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
   }
 
-  login(): void {
+  submitAuth(): void {
     this.errorMessage = '';
     const normalizedEmail = this.email.trim().toLowerCase();
 
@@ -104,48 +92,43 @@ export class RoleLoginComponent implements OnInit, OnDestroy {
     }
 
     this.isLoading = true;
-    setTimeout(() => {
-      const account = this.demoUsers[normalizedEmail as keyof typeof this.demoUsers];
-      if (!account) {
-        this.showError('Yeh email registered nahi hai. Please check karein.');
-        return;
-      }
-      if (account.password !== this.password) {
-        this.showError('Password galat hai. Please dobara try karein.');
-        return;
-      }
-      if (account.role !== this.selectedRole) {
-        this.showError(
-          account.role === 'Admin'
-            ? 'Yeh Admin account hai. "Admin" tab se login karein.'
-            : 'Yeh User account hai. "User" tab se login karein.'
-        );
-        return;
-      }
-
-      const user: User = {
+    const request = {
         email: normalizedEmail,
-        name: account.name,
-        role: account.role,
-        initials: account.initials
+        password: this.password,
+        role: this.selectedRole
       };
-      this.isLoading = false;
-      this.successUser = user;
-      this.successToken = this.createMockToken(user);
-      this.showSuccess = true;
-      this.startAutoRedirect();
-    }, 1200);
+
+    const authRequest = this.authMode === 'login'
+      ? this.authService.login(request)
+      : this.authService.register(request);
+
+    authRequest
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: (user) => {
+          this.successUser = user;
+          this.successToken = this.authService.getAccessToken() ?? '';
+          this.showSuccess = true;
+          this.startAutoRedirect();
+        },
+        error: (error: Error) => {
+          this.showError(
+            error.message || (this.authMode === 'login' ? 'Login nahi ho paya.' : 'Registration nahi ho payi.')
+          );
+        }
+      });
   }
 
   enterDashboard(): void {
     if (!this.successUser) return;
     this.clearRedirectTimer();
-    this.authService.login(this.successUser);
+    this.authService.completeLogin(this.successUser);
   }
 
   goBackToLogin(): void {
     this.clearRedirectTimer();
     this.showSuccess = false;
+    this.authMode = 'login';
     this.redirectProgress = 0;
     this.successUser = null;
     this.successToken = '';
@@ -177,10 +160,5 @@ export class RoleLoginComponent implements OnInit, OnDestroy {
       clearInterval(this.redirectTimer);
       this.redirectTimer = null;
     }
-  }
-
-  private createMockToken(user: User): string {
-    const payload = btoa(JSON.stringify({ sub: user.email, role: user.role, exp: Date.now() + 3600000 })).replace(/=/g, '');
-    return `eyJhbGciOiJIUzI1NiJ9.${payload}.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`;
   }
 }

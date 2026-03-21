@@ -1,13 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-
-interface Txn {
-  icon: string; iconBg: string;
-  name: string; date: string;
-  amount: string; amtClass: string;
-  chip: string; chipClass: string;
-}
+import {
+  BankingDataService,
+  DashboardCard,
+  DashboardData,
+  DashboardTransaction,
+  LoanSummary,
+  SpendCategory
+} from '../../../services/banking-data.service';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,7 +18,16 @@ interface Txn {
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
+  private readonly bankingDataService = inject(BankingDataService);
+  private readonly authService = inject(AuthService);
+
+  isLoading = false;
+  errorMessage = '';
+  greetingName = 'Demo User';
+  roleLabel = 'User';
+  memberLabel = 'Gold Member';
+
   submenu = [
     { label: 'Accounts', route: '../accounts' },
     { label: 'Transfers', route: '../transfers' },
@@ -25,11 +36,11 @@ export class DashboardComponent {
     { label: 'Analytics', route: '../analytics' }
   ];
 
-  cards = [
-    { label: 'Total Balance',  value: '₹12,84,350', change: '▲ 8.4% this month', up: true,  sub: 'HDFC •••• 4821' },
-    { label: 'Monthly Spend',  value: '₹38,240',    change: '▼ 3.2% vs last',    up: false, sub: 'Budget: ₹50,000' },
-    { label: 'Investments',    value: '₹5,42,800',  change: '▲ 14.7% returns',   up: true,  sub: 'MF + FD portfolio' },
-    { label: 'EMI This Month', value: '₹26,650',    change: 'Home + Car loan',    up: null,  sub: 'Next: Apr 10' }
+  cards: DashboardCard[] = [
+    { label: 'Total Balance', value: 'Rs 8,24,350', change: '+2.3%', up: true, sub: 'vs last month' },
+    { label: 'Monthly Income', value: 'Rs 1,25,000', change: '+4.8%', up: true, sub: 'salary credited' },
+    { label: 'Monthly Expense', value: 'Rs 63,420', change: '-1.4%', up: false, sub: 'controlled spend' },
+    { label: 'Investments', value: 'Rs 2,18,900', change: '+3.1%', up: true, sub: 'market linked' }
   ];
 
   quickActions = [
@@ -41,17 +52,67 @@ export class DashboardComponent {
     { icon: '📊', label: 'Invest Now',     route: '../analytics' }
   ];
 
-  transactions: Txn[] = [
-    { icon: '💼', iconBg: 'rgba(46,204,158,.12)',  name: 'Salary Credit — Tata Consultancy', date: 'Mar 15 · 10:32 AM', amount: '+₹1,20,000', amtClass: 'cr', chip: 'Completed', chipClass: 'green' },
-    { icon: '🛒', iconBg: 'rgba(74,142,245,.12)',  name: 'Amazon — Electronics',             date: 'Mar 14 · 3:15 PM',  amount: '−₹8,499',    amtClass: 'db', chip: 'Shopping',  chipClass: 'blue' },
-    { icon: '⚡', iconBg: 'rgba(201,168,76,.12)',  name: 'Electricity Bill — BESCOM',        date: 'Mar 13 · 11:00 AM', amount: '−₹2,340',    amtClass: 'db', chip: 'Utilities', chipClass: 'gold' },
-    { icon: '🏠', iconBg: 'rgba(155,114,207,.12)', name: 'Home Loan EMI — SBI',              date: 'Mar 10 · 9:00 AM',  amount: '−₹22,450',   amtClass: 'db', chip: 'EMI',      chipClass: 'purple' }
+  transactions: DashboardTransaction[] = [
+    {
+      icon: 'UPI',
+      iconBg: 'bg-blue',
+      name: 'Grocery Store',
+      date: 'Today, 10:15 AM',
+      amount: '-Rs 1,280',
+      amtClass: 'db',
+      chip: 'Success',
+      chipClass: 'green'
+    },
+    {
+      icon: 'SAL',
+      iconBg: 'bg-green',
+      name: 'Salary Credit',
+      date: '01 Mar 2026',
+      amount: '+Rs 1,25,000',
+      amtClass: 'cr',
+      chip: 'Credited',
+      chipClass: 'blue'
+    }
   ];
 
-  spendCategories = [
-    { label: 'Shopping',   pct: 28, color: '#4A8EF5' },
-    { label: 'Utilities',  pct: 18, color: '#C9A84C' },
-    { label: 'EMI/Loans',  pct: 35, color: '#9B72CF' },
-    { label: 'Food',       pct: 12, color: '#E05555' }
+  spendCategories: SpendCategory[] = [
+    { label: 'Food', pct: 28, color: '#f4b400' },
+    { label: 'Transport', pct: 17, color: '#1a73e8' },
+    { label: 'Bills', pct: 31, color: '#0f9d58' },
+    { label: 'Shopping', pct: 24, color: '#db4437' }
   ];
+  loan: LoanSummary = {
+    total: 'Rs 40,00,000',
+    outstanding: 'Rs 31,85,000',
+    progressPercent: 20,
+    emiLabel: 'Rs 27,450/mo',
+    nextDue: '05 Apr 2026'
+  };
+
+  ngOnInit(): void {
+    const currentUser = this.authService.getCurrentUser();
+    if (currentUser) {
+      this.greetingName = currentUser.name;
+      this.roleLabel = currentUser.role;
+    }
+
+    this.bankingDataService
+      .getDashboard()
+      .subscribe({
+        next: (data) => this.applyDashboard(data),
+        error: (error: Error) => {
+          this.errorMessage = error.message;
+        }
+      });
+  }
+
+  private applyDashboard(data: DashboardData): void {
+    this.greetingName = data.greetingName || this.greetingName;
+    this.roleLabel = data.roleLabel || this.roleLabel;
+    this.memberLabel = data.memberLabel || this.memberLabel;
+    this.cards = data.cards;
+    this.transactions = data.transactions;
+    this.spendCategories = data.spendCategories;
+    this.loan = data.loan;
+  }
 }

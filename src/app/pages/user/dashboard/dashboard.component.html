@@ -1,13 +1,14 @@
 <div class="db-page">
+  <div class="panel-state error" *ngIf="errorMessage">{{ errorMessage }}</div>
   <!-- Header -->
   <div class="db-head">
     <div>
-      <div class="db-title">Good morning, Raj 👋</div>
-      <div class="db-sub">Sunday, 15 March 2026 · Role: <span class="gold-txt">User</span></div>
+      <div class="db-title">Good morning, {{ greetingName }} 👋</div>
+      <div class="db-sub">Sunday, 15 March 2026 · Role: <span class="gold-txt">{{ roleLabel }}</span></div>
     </div>
     <div class="db-badges">
       <span class="chip gold">● Live</span>
-      <span class="chip green">Premium Member</span>
+      <span class="chip green">{{ memberLabel }}</span>
     </div>
   </div>
 
@@ -93,7 +94,7 @@
             <circle cx="18" cy="18" r="14" fill="none" stroke="#9B72CF" stroke-width="4"
               stroke-dasharray="35 100" stroke-dashoffset="-21" stroke-linecap="round"/>
           </svg>
-          <div class="donut-center"><div class="donut-pct">64%</div><div class="donut-lbl">Saved</div></div>
+          <div class="donut-center"><div class="donut-pct">{{ spendCategories.length ? (100 - spendCategories[0].pct) : 0 }}%</div><div class="donut-lbl">Saved</div></div>
         </div>
         <div class="legend">
           <div class="leg-item" *ngFor="let s of spendCategories">
@@ -111,12 +112,12 @@
           <span class="chip red">Active</span>
         </div>
         <div class="loan-row">
-          <div><div class="loan-lbl">Total</div><div class="loan-val">₹45L</div></div>
-          <div><div class="loan-lbl">Outstanding</div><div class="loan-val green-txt">₹32.8L</div></div>
+          <div><div class="loan-lbl">Total</div><div class="loan-val">{{ loan.total }}</div></div>
+          <div><div class="loan-lbl">Outstanding</div><div class="loan-val green-txt">{{ loan.outstanding }}</div></div>
         </div>
-        <div class="loan-bar-lbl"><span>Repaid 27%</span><span>₹22,450/mo</span></div>
-        <div class="loan-bar"><div class="loan-fill" style="width:27%"></div></div>
-        <div class="loan-next">Next EMI: April 10, 2026</div>
+        <div class="loan-bar-lbl"><span>Repaid {{ loan.progressPercent }}%</span><span>{{ loan.emiLabel }}</span></div>
+        <div class="loan-bar"><div class="loan-fill" [style.width.%]="loan.progressPercent"></div></div>
+        <div class="loan-next">Next EMI: {{ loan.nextDue }}</div>
       </div>
     </div>
   </div>

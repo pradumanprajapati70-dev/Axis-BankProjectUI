@@ -1,13 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-
-interface User {
-  initials: string; name: string; email: string;
-  accNo: string; kyc: 'Verified' | 'Pending' | 'Rejected';
-  status: 'Active' | 'Blocked' | 'Suspended'; role: string; joined: string;
-}
+import { finalize } from 'rxjs';
+import { AdminDataService, ManagedUser } from '../../../services/admin-data.service';
 
 @Component({
   selector: 'app-user-management',
@@ -17,21 +13,21 @@ interface User {
   styleUrl: './user-management.component.css'
 })
 export class UserManagementComponent {
+  private readonly adminDataService = inject(AdminDataService);
+
   tab: 'all' | 'new' | 'blocked' | 'premium' | 'kyc' | 'roles' = 'all';
   search = '';
+  isLoading = true;
+  errorMessage = '';
+  busyUserId: string | null = null;
 
-  users: User[] = [
-    { initials: 'PK', name: 'Priya Kapoor',   email: 'priya.k@email.com',  accNo: 'SAV-48320', kyc: 'Verified', status: 'Active',    role: 'User',    joined: 'Mar 15' },
-    { initials: 'AM', name: 'Amit Mehta',     email: 'amit.m@email.com',   accNo: 'SAV-48319', kyc: 'Pending',  status: 'Active',    role: 'User',    joined: 'Mar 15' },
-    { initials: 'RS', name: 'Raj Singh',      email: 'raj.s@email.com',    accNo: 'SAV-48318', kyc: 'Verified', status: 'Active',    role: 'Premium', joined: 'Mar 14' },
-    { initials: 'NK', name: 'Neha Kulkarni',  email: 'neha.k@email.com',   accNo: 'SAV-48317', kyc: 'Rejected', status: 'Blocked',   role: 'User',    joined: 'Mar 14' },
-    { initials: 'VG', name: 'Vikram Gupta',   email: 'vikram.g@email.com', accNo: 'SAV-48316', kyc: 'Pending',  status: 'Active',    role: 'User',    joined: 'Mar 13' },
-    { initials: 'SJ', name: 'Sunita Joshi',   email: 'sunita.j@email.com', accNo: 'SAV-48315', kyc: 'Verified', status: 'Active',    role: 'Premium', joined: 'Mar 12' },
-    { initials: 'RP', name: 'Ravi Patel',     email: 'ravi.p@email.com',   accNo: 'SAV-48314', kyc: 'Pending',  status: 'Suspended', role: 'User',    joined: 'Mar 11' },
-    { initials: 'MP', name: 'Meena Pillai',   email: 'meena.p@email.com',  accNo: 'SAV-48313', kyc: 'Verified', status: 'Active',    role: 'User',    joined: 'Mar 10' }
-  ];
+  users: ManagedUser[] = [];
 
-  get filtered(): User[] {
+  constructor() {
+    this.loadUsers();
+  }
+
+  get filtered(): ManagedUser[] {
     let list = this.users;
     if (this.tab === 'new')     list = list.filter(u => u.kyc === 'Pending');
     if (this.tab === 'blocked') list = list.filter(u => u.status !== 'Active');
@@ -44,6 +40,54 @@ export class UserManagementComponent {
     return list;
   }
 
-  toggleBlock(u: User)  { u.status = u.status === 'Active' ? 'Blocked' : 'Active'; }
-  approveKyc(u: User)   { u.kyc = 'Verified'; }
+  get pendingKycCount(): number {
+    return this.users.filter((user) => user.kyc === 'Pending').length;
+  }
+
+  toggleBlock(user: ManagedUser): void {
+    const nextStatus: ManagedUser['status'] = user.status === 'Active' ? 'Blocked' : 'Active';
+    this.busyUserId = user.id;
+    this.errorMessage = '';
+
+    this.adminDataService.updateUserStatus(user.id, nextStatus).subscribe({
+      next: (updatedUser) => {
+        this.users = this.users.map((item) => (item.id === updatedUser.id ? updatedUser : item));
+        this.busyUserId = null;
+      },
+      error: (error: Error) => {
+        this.errorMessage = error.message;
+        this.busyUserId = null;
+      }
+    });
+  }
+
+  approveKyc(user: ManagedUser): void {
+    this.busyUserId = user.id;
+    this.errorMessage = '';
+
+    this.adminDataService.approveKyc(user.id).subscribe({
+      next: (updatedUser) => {
+        this.users = this.users.map((item) => (item.id === updatedUser.id ? updatedUser : item));
+        this.busyUserId = null;
+      },
+      error: (error: Error) => {
+        this.errorMessage = error.message;
+        this.busyUserId = null;
+      }
+    });
+  }
+
+  private loadUsers(): void {
+    this.adminDataService
+      .getUsers()
+      .pipe(finalize(() => (this.isLoading = false)))
+      .subscribe({
+        next: (users) => {
+          this.users = users;
+        },
+        error: (error: Error) => {
+          this.errorMessage = error.message;
+        }
+      });
+  }
 }

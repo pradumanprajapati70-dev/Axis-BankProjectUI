@@ -1,0 +1,13 @@
+{
+  "apiBaseUrl": "/api",
+  "endpoints": {
+    "login": "/Auth/login",
+    "register": "/Auth/register",
+    "profile": "/Auth/profile",
+    "profileUpload": "/Auth/profile/upload",
+    "profileUpdateImage": "/Auth/profile/update-image",
+    "dashboard": "/dashboard",
+    "accounts": "/accounts",
+    "adminUsers": "/Auth/users"
+  }
+}

@@ -22,6 +22,13 @@
 .bg-c2{width:500px;height:500px;bottom:-200px;left:-200px;background:radial-gradient(circle,rgba(74,142,245,.06) 0%,transparent 70%)}
 
 .card-wrap{position:relative;width:440px}
+.auth-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mode-tab{
+  background:var(--n4);border:1px solid var(--bsub);border-radius:10px;
+  color:var(--muted);cursor:pointer;font-family:inherit;font-size:12px;
+  padding:10px 12px;transition:all .18s
+}
+.mode-tab.active{border-color:rgba(201,168,76,.28);background:rgba(201,168,76,.08)}
 .login-card{
   background:var(--n3);
   border:1px solid var(--border);
@@ -67,7 +74,7 @@
 .dh-cred{font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:4px}
 .dh-row{display:flex;align-items:center;gap:6px;margin-top:2px}
 .dh-key{color:var(--faint)}
-.dh-val{color:var(--gold);cursor:pointer;border-bottom:1px dashed rgba(201,168,76,.3)}
+.dh-val{color:var(--gold)}
 .login-card.admin-mode .dh-val{color:var(--a-accent)}
 
 .error-box{background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.25);border-radius:8px;padding:10px 13px;margin-bottom:16px;font-size:12.5px;color:var(--red);display:none}

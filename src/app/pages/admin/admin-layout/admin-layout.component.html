@@ -140,9 +140,9 @@
           </div>
           <div class="profile-grid">
             <div class="profile-cell"><div class="profile-k">Role</div><div class="profile-v">{{ profileRole }}</div></div>
-            <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v">Active</div></div>
-            <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v">Admin Dashboard</div></div>
-            <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v">Today · 2h ago</div></div>
+            <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v">{{ profileStatus }}</div></div>
+            <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v">{{ profilePortal }}</div></div>
+            <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v">{{ profileLastLogin }}</div></div>
           </div>
           <div class="profile-actions">
             <button class="profile-btn" type="button" (click)="closeProfile()">Close</button>

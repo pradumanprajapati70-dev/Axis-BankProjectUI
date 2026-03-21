@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService, User } from '../../../services/auth.service';
+import { AuthService, User, UserProfile } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -13,6 +13,7 @@ import { AuthService, User } from '../../../services/auth.service';
 export class AdminLayoutComponent {
   ddOpen: string | null = null;
   isProfileOpen = false;
+  profileData: UserProfile | null = null;
 
   constructor(private authService: AuthService) {}
 
@@ -26,6 +27,16 @@ export class AdminLayoutComponent {
 
   openProfile(): void {
     this.isProfileOpen = true;
+    const email = this.currentUser?.email;
+    if (!email) {
+      return;
+    }
+
+    this.authService.getProfile(email).subscribe({
+      next: (profile) => {
+        this.profileData = profile;
+      }
+    });
   }
 
   closeProfile(): void {
@@ -42,18 +53,30 @@ export class AdminLayoutComponent {
   }
 
   get profileName(): string {
-    return this.currentUser?.name || 'System Admin';
+    return this.profileData?.name || this.currentUser?.name || 'System Admin';
   }
 
   get profileEmail(): string {
-    return this.currentUser?.email || 'admin@nexbank.com';
+    return this.profileData?.email || this.currentUser?.email || 'admin@nexbank.com';
   }
 
   get profileRole(): 'User' | 'Admin' {
-    return this.currentUser?.role || 'Admin';
+    return this.profileData?.role || this.currentUser?.role || 'Admin';
   }
 
   get profileInitials(): string {
-    return this.currentUser?.initials || 'SA';
+    return this.profileData?.initials || this.currentUser?.initials || 'SA';
+  }
+
+  get profileStatus(): string {
+    return this.profileData?.status || 'Active';
+  }
+
+  get profilePortal(): string {
+    return this.profileData?.portal || 'Admin Dashboard';
+  }
+
+  get profileLastLogin(): string {
+    return this.profileData?.lastLogin || 'Today · 2h ago';
   }
 }

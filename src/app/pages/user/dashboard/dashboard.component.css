@@ -1,5 +1,19 @@
 .db-page { padding: 20px 28px; }
 
+.panel-state {
+  background: var(--n3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  margin-bottom: 16px;
+  padding: 16px 18px;
+}
+
+.panel-state.error {
+  border-color: rgba(224, 85, 85, 0.35);
+  color: #ffb1b1;
+}
+
 /* Header */
 .db-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .db-title { font-family: 'DM Serif Display', serif; font-size: 20px; }

@@ -121,7 +121,10 @@
     </ul>
 
     <div class="nb-right">
-      <div class="avt" (click)="openProfile()">{{ profileInitials }}</div>
+      <div class="avt" (click)="openProfile()">
+        <img *ngIf="profileImage" [src]="profileImage" alt="Profile" class="avatar-photo">
+        <span *ngIf="!profileImage">{{ profileInitials }}</span>
+      </div>
     </div>
   </nav>
 
@@ -136,19 +139,32 @@
           <button class="profile-close" type="button" (click)="closeProfile()">✕</button>
         </div>
         <div class="profile-body">
+          <div class="profile-upload-state" *ngIf="isProfileLoading">Profile load ho raha hai...</div>
+          <div class="profile-upload-error" *ngIf="profileLoadError">{{ profileLoadError }}</div>
           <div class="profile-head">
-            <div class="profile-avatar">{{ profileInitials }}</div>
+            <div class="profile-avatar">
+              <img *ngIf="profileImage" [src]="profileImage" alt="Profile" class="avatar-photo">
+              <span *ngIf="!profileImage">{{ profileInitials }}</span>
+            </div>
             <div>
               <div class="profile-name">{{ profileName }}</div>
               <div class="profile-email">{{ profileEmail }}</div>
+              <div class="profile-email">ID: {{ profileId }}</div>
               <div class="profile-role user">{{ profileRole }}</div>
+              <div class="profile-photo-actions">
+                <label class="profile-photo-btn" for="userProfileImageInput">Upload Image</label>
+                <button class="profile-photo-btn danger" type="button" *ngIf="profileImage" [disabled]="isUploadingImage" (click)="removeProfileImage()">Remove</button>
+                <span class="profile-upload-state" *ngIf="isUploadingImage">Uploading...</span>
+                <input id="userProfileImageInput" type="file" accept="image/*" class="profile-photo-input" [disabled]="isUploadingImage" (change)="onProfileImageSelected($event)">
+              </div>
+              <div class="profile-upload-error" *ngIf="uploadError">{{ uploadError }}</div>
             </div>
           </div>
           <div class="profile-grid">
             <div class="profile-cell"><div class="profile-k">Role</div><div class="profile-v">{{ profileRole }}</div></div>
-            <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v">Active</div></div>
-            <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v">User Dashboard</div></div>
-            <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v">Today · 2h ago</div></div>
+            <div class="profile-cell"><div class="profile-k">Status</div><div class="profile-v">{{ profileStatus }}</div></div>
+            <div class="profile-cell"><div class="profile-k">Portal</div><div class="profile-v">{{ profilePortal }}</div></div>
+            <div class="profile-cell"><div class="profile-k">Last Login</div><div class="profile-v">{{ profileLastLogin }}</div></div>
           </div>
           <div class="profile-actions">
             <button class="profile-btn" type="button" (click)="closeProfile()">Close</button>
